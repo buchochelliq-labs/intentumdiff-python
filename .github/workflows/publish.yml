@@ -1,7 +1,7 @@
 name: Promote independently reviewed platform wheels
 # No wheel is rebuilt, repaired, or retagged in the publication workflow.
 #
-# Two ways to release, told apart by scripts/release_mode.py (docs/PYPI_RELEASE.md):
+# Two ways to release, told apart by the Release mode job below (docs/PYPI_RELEASE.md):
 # - repo: push a v* tag here; pins come from the INTENTUMDIFF_PYPI_* variables.
 # - orchestrated: buchochelliq-labs/intentumdiff-release creates an annotated tag with a
 #   Release-Orchestrator line and dispatches this workflow on it, every pin an input.
@@ -51,10 +51,7 @@ jobs:
     outputs:
       mode: ${{ steps.mode.outputs.mode }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Decide repo, orchestrated, deferred or rehearsal
+      - name: Read the tag's Release-Orchestrator marker
         id: mode
         env:
           GH_TOKEN: ${{ github.token }}
@@ -64,12 +61,50 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           ORCHESTRATOR_RUN: ${{ inputs.orchestrator_run }}
           DRY_RUN: ${{ inputs.dry_run }}
-          REQUIRED_INPUTS: candidate_run_id,candidate_source_sha,candidate_core_sha,candidate_wheels_json
-          INPUT_CANDIDATE_RUN_ID: ${{ inputs.candidate_run_id }}
-          INPUT_CANDIDATE_SOURCE_SHA: ${{ inputs.candidate_source_sha }}
-          INPUT_CANDIDATE_CORE_SHA: ${{ inputs.candidate_core_sha }}
-          INPUT_CANDIDATE_WHEELS_JSON: ${{ inputs.candidate_wheels_json }}
-        run: python3 scripts/release_mode.py
+        run: |
+          set -euo pipefail
+          # intentumdiff-release-contract: 1
+          # Repo release: a v* tag pushed here. Orchestrated release: buchochelliq-labs/intentumdiff-release
+          # made an annotated tag ending "Release-Orchestrator: <its run URL>" and dispatched this
+          # workflow on it; the orchestrator owns that decision and every pin. This step only reads
+          # the marker, so one tag never publishes twice.
+          run_url='^https://github\.com/buchochelliq-labs/intentumdiff-release/actions/runs/[0-9]+(/attempts/[0-9]+)?$'
+          marker() {
+            local target
+            target=$(gh api "repos/$REPOSITORY/git/ref/tags/$REF_NAME" --jq '.object.type + " " + .object.sha') || return 1
+            [ "${target%% *}" = tag ] || return 0
+            gh api "repos/$REPOSITORY/git/tags/${target#* }" --jq .message \
+              | sed -n 's/^Release-Orchestrator:[[:space:]]*//p' | sed 's/[[:space:]]*$//'
+          }
+          fail() { echo "::error::$1" >&2; exit 1; }
+          on_tag=false
+          case "$REF" in refs/tags/v[0-9]*) on_tag=true ;; esac
+          tag_marker=""
+          if $on_tag; then
+            tag_marker=$(marker) || fail "cannot read tag $REF_NAME"
+            if [ -n "$tag_marker" ] && ! [[ "$tag_marker" =~ $run_url ]]; then
+              fail "tag $REF_NAME names a release orchestrator other than intentumdiff-release: $tag_marker"
+            fi
+          fi
+          case "$EVENT_NAME" in
+            push)
+              if ! $on_tag; then mode=none
+              elif [ -n "$tag_marker" ]; then mode=deferred
+              else mode=repo; fi ;;
+            workflow_dispatch)
+              if [ -n "${ORCHESTRATOR_RUN:-}" ]; then
+                [[ "$ORCHESTRATOR_RUN" =~ $run_url ]] || fail "orchestrator_run is not a run of intentumdiff-release"
+                if [ "${DRY_RUN:-}" = true ]; then mode=orchestrated-dry-run
+                elif ! $on_tag; then fail "an orchestrated release runs on its tag, not $REF"
+                elif [ -z "$tag_marker" ]; then fail "$REF_NAME was not made by intentumdiff-release; a repo release publishes from its own tag push"
+                else mode=orchestrated; fi
+              elif [ "${DISPATCH_PUBLISHES_FROM_TAG:-false}" = true ] && $on_tag && [ "${DRY_RUN:-}" != true ]; then mode=repo
+              else mode=rehearsal; fi ;;
+            *) mode=none ;;
+          esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          { echo "### Release mode: \`$mode\`"; [ -n "$tag_marker" ] && echo "Tag made by $tag_marker"; [ -n "${ORCHESTRATOR_RUN:-}" ] && echo "Dispatched by $ORCHESTRATOR_RUN"; true; } >> "$GITHUB_STEP_SUMMARY"
+          echo "release mode: $mode"
   promote:
     name: Verify and retain exact reviewed PyPI wheels
     needs: mode
@@ -78,12 +113,14 @@ jobs:
     permissions:
       contents: read
       actions: read
+    # An orchestrated run never reads repository variables: a missing pin stays empty and
+    # the verification below fails closed. Other runs fall back to them as before.
     env:
       GH_TOKEN: ${{ github.token }}
-      REVIEWED_RUN_ID: ${{ inputs.candidate_run_id || vars.INTENTUMDIFF_PYPI_RUN_ID }}
-      REVIEWED_SOURCE_SHA: ${{ inputs.candidate_source_sha || vars.INTENTUMDIFF_PYPI_SOURCE_SHA }}
-      REVIEWED_CORE_SHA: ${{ inputs.candidate_core_sha || vars.INTENTUMDIFF_PYPI_CORE_SHA }}
-      REVIEWED_WHEELS_JSON: ${{ inputs.candidate_wheels_json || vars.INTENTUMDIFF_PYPI_WHEELS_JSON }}
+      REVIEWED_RUN_ID: ${{ inputs.orchestrator_run == '' && (inputs.candidate_run_id || vars.INTENTUMDIFF_PYPI_RUN_ID) || inputs.candidate_run_id }}
+      REVIEWED_SOURCE_SHA: ${{ inputs.orchestrator_run == '' && (inputs.candidate_source_sha || vars.INTENTUMDIFF_PYPI_SOURCE_SHA) || inputs.candidate_source_sha }}
+      REVIEWED_CORE_SHA: ${{ inputs.orchestrator_run == '' && (inputs.candidate_core_sha || vars.INTENTUMDIFF_PYPI_CORE_SHA) || inputs.candidate_core_sha }}
+      REVIEWED_WHEELS_JSON: ${{ inputs.orchestrator_run == '' && (inputs.candidate_wheels_json || vars.INTENTUMDIFF_PYPI_WHEELS_JSON) || inputs.candidate_wheels_json }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
