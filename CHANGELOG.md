@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.0.3b2 — pre-release (unreleased)
+## Unreleased
+
+- The release-mode decision moves out of this repository: `scripts/release_mode.py` is gone,
+  and `publish.yml` only reads the tag's `Release-Orchestrator:` line in a shell step.
+  `intentumdiff-release` owns orchestrated releases and their pins; orchestrated runs never
+  read repository variables. Repo releases are unchanged.
+
+## v0.0.3b2 — pre-release (2026-11-29)
 
 - Releases can be orchestrated from `buchochelliq-labs/intentumdiff-release` as well as from a
   tag pushed here. `publish.yml` first decides its release mode (`repo`, `orchestrated`,

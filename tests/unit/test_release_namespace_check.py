@@ -139,7 +139,15 @@ def test_publish_workflow_has_testpypi_trusted_publisher_lane() -> None:
     assert jobs["promote"]["if"] == (
         "needs.mode.outputs.mode != 'deferred' && needs.mode.outputs.mode != 'none'"
     )
-    assert "run: python3 scripts/release_mode.py" in workflow
+    # The release mode is the orchestrator's decision (intentumdiff-release). This
+    # repository only reads the tag's marker, in shell: no Python release logic here.
+    assert "intentumdiff-release-contract: 1" in workflow
+    assert "Release-Orchestrator:" in workflow
+    assert "release_mode.py" not in workflow
+    assert not (Path(__file__).resolve().parents[2] / "scripts" / "release_mode.py").exists()
+    for name in ("RUN_ID", "SOURCE_SHA", "CORE_SHA", "WHEELS_JSON"):
+        assert f"inputs.orchestrator_run == '' && (inputs." in workflow
+        assert f"|| vars.INTENTUMDIFF_PYPI_{name}) ||" in workflow, name
     assert "name: testpypi" in workflow
     assert "repository-url: https://test.pypi.org/legacy/" in workflow
     assert "dry_run:" in workflow and "default: true" in workflow

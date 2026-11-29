@@ -36,7 +36,8 @@ require checksum, packaging and installed-wheel verification. Media provenance m
 
 ## Two ways to release
 
-`publish.yml` starts with a **Release mode** job (`scripts/release_mode.py`). Its decision
+`publish.yml` starts with a **Release mode** job. It only reads the tag's
+`Release-Orchestrator:` line; the orchestrator owns the release decision and every pin. Its decision
 is in the run name and the job summary, so the two kinds of release never look alike:
 
 | Mode | How it starts | Pins from | Publishes to PyPI |
