@@ -2,6 +2,9 @@
 
 ## v0.0.3b3 — pre-release (unreleased)
 
+- The `serve` extra caps `opentelemetry-api` below 1.46. FastAPI 0.165 calls a private
+  OpenTelemetry function whose signature changed in 1.46.0, which made every `intentumdiff serve`
+  request fail with HTTP 500.
 - `CORE_REF` pins core `1ef6183f4cc90bf874da25e7c7cd2dc71770359b` (core #335):
   - text edits inside HTML elements whose end tag is omitted, such as `<p>foo<p>bar` or `<li>a`,
     are reported instead of style-only (html-parser#4);
