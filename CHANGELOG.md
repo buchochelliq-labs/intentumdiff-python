@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.0.3b3 — pre-release (unreleased)
 
 - `CORE_REF` pins core `1ef6183f4cc90bf874da25e7c7cd2dc71770359b` (core #335):
   - text edits inside HTML elements whose end tag is omitted, such as `<p>foo<p>bar` or `<li>a`,
