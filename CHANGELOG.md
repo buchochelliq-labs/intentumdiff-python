@@ -7,7 +7,7 @@
     are reported instead of style-only (html-parser#4);
   - a Markdown heading text edit is "Change section title", not a section rename, and a setext
     level change (`===` → `---`) is reported (markdown-parser#4).
-- The reviewed registry is `572da2b23a33b80c39fbd54adf61c4878dcab89d` (registry #25, #26). The parser
+- The reviewed registry is `5a91639eb533ccb88fa544c1b73890fe54e50830` (registry #25, #26). The parser
   fixes it re-pins:
   - JSON whose recovery lost content is a parse error (json-parser#7);
   - YAML quoted scalars are labelled and compared by their value, so escapes and line folding
