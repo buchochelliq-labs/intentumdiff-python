@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+- `CORE_REF` pins core `1ef6183f4cc90bf874da25e7c7cd2dc71770359b` (core #335):
+  - text edits inside HTML elements whose end tag is omitted, such as `<p>foo<p>bar` or `<li>a`,
+    are reported instead of style-only (html-parser#4);
+  - a Markdown heading text edit is "Change section title", not a section rename, and a setext
+    level change (`===` → `---`) is reported (markdown-parser#4).
+- The reviewed registry is `5a91639eb533ccb88fa544c1b73890fe54e50830` (registry #25, #26). The parser
+  fixes it re-pins:
+  - JSON whose recovery lost content is a parse error (json-parser#7);
+  - YAML quoted scalars are labelled and compared by their value, so escapes and line folding
+    don't create false changes (yaml-parser#8, #11);
+  - Astro `<style>`/`<script>` bodies are content, and multi-line braced attribute values are
+    layout-independent (astro-parser#24, #23);
+  - a LaTeX `\section` → `\subsection` change is an update at the command (latex-parser#8);
+  - Markdown front matter is kept (markdown-parser#4);
+  - CMake argument whitespace and escapes are kept, and an unclosed `${` inside an argument is
+    not a file syntax error (cmake-parser#5, #9);
+  - `// indirect` changes in go.mod are reported (gomod-parser#4);
+  - SCSS `@include` arguments are represented (scss-parser#4);
+  - `CREATE DOMAIN`/`CREATE OPERATOR` are kept, and `HAVING` without `GROUP BY` no longer
+    exhausts fuel (sql-parser#6, #7);
+  - T-SQL statements are separated and grouped by `GO` batch; removing a `GO` between statements
+    is reported (tsql-parser#8, #10).
+
 - The release-mode decision moves out of this repository: `scripts/release_mode.py` is gone,
   and `publish.yml` only reads the tag's `Release-Orchestrator:` line in a shell step.
   `intentumdiff-release` owns orchestrated releases and their pins; orchestrated runs never
