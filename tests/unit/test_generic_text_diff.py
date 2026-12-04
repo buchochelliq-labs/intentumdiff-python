@@ -88,11 +88,12 @@ def test_generic_inline_insert_and_delete_on_same_line_is_one_modification() -> 
 
 
 def test_markdown_heading_rename_is_one_section_change_not_duplicated() -> None:
-    # A heading rename (body unchanged) is ONE section-level event, never a duplicated
+    # A heading text edit (body unchanged) is ONE section-level event, never a duplicated
     # heading-line + section pair. Since the tree-sitter markdown parser (issue #44)
-    # took .md off the generic fallback, the shape is a first-class section RENAME on
-    # real section nodes (labels carry the title without the `#` marker) instead of the
-    # generic path's heuristic markdown_section modification.
+    # took .md off the generic fallback, it is reported on real section nodes (labels
+    # carry the title without the `#` marker). The heading text is content, so the
+    # event is a MODIFICATION "Change section title", not a REFACTORING rename
+    # (markdown-parser#4, core#335).
     old = "# Old Title\n\nBody stays the same.\n"
     new = "# New Title\n\nBody stays the same.\n"
 
@@ -100,7 +101,8 @@ def test_markdown_heading_rename_is_one_section_change_not_duplicated() -> None:
 
     assert len(diff.changes) == 1
     change = diff.changes[0]
-    assert change.change_type == ChangeType.REFACTORING
+    assert change.change_type == ChangeType.MODIFICATION
+    assert "title" in change.description
     assert change.old_node is not None and change.new_node is not None
     assert change.old_node.node_type == "section"
     assert change.old_node.label == "Old Title"
