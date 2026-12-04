@@ -32,7 +32,7 @@ CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
 CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "1ef6183f4cc90bf874da25e7c7cd2dc71770359b")
 # Registry #17 pins the exact successful C/C++ character-literal CI artifact.
 # Each staged component remains separately verified by source commit and SHA-256.
-REGISTRY_REF = "0c5b573219481f993d995681f78d159197a487a3"
+REGISTRY_REF = "572da2b23a33b80c39fbd54adf61c4878dcab89d"
 
 
 def load_reviewed_registry(get, api: str, org: str):
