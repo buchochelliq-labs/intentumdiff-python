@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "187eded1030f5f2d5925cf0035d430496a7d5314"  # Registry #24: #23 parser fixes plus renderer re-pin
+    expected = "5a91639eb533ccb88fa544c1b73890fe54e50830"  # Registry #26: final 0.0.3 parser fixes and benchmark-regression fixes
     seen = []
     def get(url, **kwargs):
         seen.append(url)
@@ -74,3 +74,43 @@ def test_mirror_component_accepts_only_exact_registry_source_and_checksum(tmp_pa
     (tmp_path / name).write_bytes(b"tampered")
     with pytest.raises(RuntimeError, match="checksum mismatch"):
         verify(slug, tmp_path, ref, digest)
+
+
+def test_parser_set_comes_from_the_registry_not_the_org_listing(tmp_path, monkeypatch, capsys):
+    # A parser repo created in the org before it is in the registry
+    # (intentumdiff-metaforge-parser, 2026-12-06) failed every build of an unchanged
+    # tree with "registry has no immutable parser source commit". The registry alone
+    # decides which parsers are provisioned; the org's repo listing is never read.
+    import urllib.error
+    import urllib.request
+
+    namespace = runpy.run_path(str(Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"))
+    stage = namespace["stage_wasm_from_artifacts"]
+    registry = {
+        "plugins": {"intentumdiff-reviewed-parser": {"wasm_checksums": {"reviewed_parser.wasm": "0" * 64}}},
+        "renderer_components": {
+            "repository": "intentumdiff-core", "ref": "c" * 40, "artifact": "renderer-components",
+            "wasm_checksums": {f"{n}_renderer.wasm": "1" * 64 for n in ("html", "llm", "patch", "terminal")},
+        },
+    }
+    monkeypatch.setitem(stage.__globals__, "load_reviewed_registry", lambda get, api, org: registry)
+    monkeypatch.setitem(stage.__globals__, "REQUIRED_RENDERER_FILES", set(registry["renderer_components"]["wasm_checksums"]))
+    monkeypatch.setitem(stage.__globals__, "WASM_DEST", tmp_path / "wasm")
+    requested = []
+
+    class Opener:
+        def open(self, req, timeout=None):
+            requested.append(req.full_url)
+            raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+
+    monkeypatch.setattr(urllib.request, "build_opener", lambda *handlers: Opener())
+
+    missing = stage("token")
+
+    assert not [url for url in requested if "/orgs/" in url]
+    out = capsys.readouterr().out
+    assert "parser repos: 1 (from the registry)" in out
+    # Only the registry's parser is considered; it has no pinned ref, so it is reported.
+    assert "('intentumdiff-reviewed-parser', 'registry has no immutable parser source commit')" in out
+    assert "metaforge" not in out
+    assert missing >= 1

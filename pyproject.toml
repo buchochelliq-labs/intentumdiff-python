@@ -13,7 +13,7 @@ build-backend = "maturin"
 # distribution costs users an uninstall/reinstall for no benefit.
 # Distribution name only: the import is unchanged, `import intentumdiff`.
 name = "intentumdiff-python"
-version = "0.0.3b2"
+version = "0.0.3b3"
 description = "Semantic code review: detect intent, moves, refactorings, and style changes"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -80,6 +80,11 @@ serve = [
     "fastapi>=0.110",
     "starlette>=1.3.1",
     "uvicorn[standard]>=0.29",
+    # FastAPI 0.165 requires opentelemetry-api and calls its private `_logs.get_logger`
+    # on every request; opentelemetry-api 1.46.0 changed that signature, so every
+    # request fails with a TypeError (HTTP 500). Lift this once a FastAPI release
+    # works with 1.46.
+    "opentelemetry-api<1.46",
 ]
 # Mercurial support needs only the `hg` CLI on PATH — the Rust core shells it directly
 # (#98, A2.4.4); python-hglib is no longer used. The extra is kept as a no-op so existing
