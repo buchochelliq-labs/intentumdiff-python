@@ -391,14 +391,11 @@ def stage_wasm_from_artifacts(token: str, org: str = "buchochelliq-labs",
         sys.exit("registry.yaml carries no wasm_checksums - refusing to 'verify' nothing")
     print(f"registry pins: {len(pins)} component checksums, {len(refs)} refs")
 
-    repos, page = [], 1
-    while True:
-        batch = _json.loads(get(f"{api}/orgs/{org}/repos?per_page=100&page={page}"))
-        if not batch:
-            break
-        repos += [r["name"] for r in batch if r["name"].endswith("-parser")]
-        page += 1
-    print(f"parser repos: {len(repos)}")
+    # The parser set is the reviewed registry's, never the organisation's repo listing:
+    # a new parser repo that is not yet in the registry (intentumdiff-metaforge-parser,
+    # 2026-12-06) would otherwise fail every build of an unchanged tree.
+    repos = [name for name in (registry.get("plugins") or {}) if name.endswith("-parser")]
+    print(f"parser repos: {len(repos)} (from the registry)")
 
     WASM_DEST.mkdir(parents=True, exist_ok=True)
     staged, missing = 0, []
