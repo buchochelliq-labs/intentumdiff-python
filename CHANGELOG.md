@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.0.3b3 — pre-release (unreleased)
+## Unreleased
+
+- The `serve` extra no longer caps `opentelemetry-api` below 1.46. It excludes only 1.46.0, the one
+  release whose changed private `_logs.get_logger` signature made FastAPI fail every request;
+  1.46.1 works with FastAPI 0.162, 0.164, 0.165.1 and 0.165.2.
+
+## v0.0.3b3 — pre-release (2026-12-07)
 
 - The `serve` extra caps `opentelemetry-api` below 1.46. FastAPI 0.165 calls a private
   OpenTelemetry function whose signature changed in 1.46.0, which made every `intentumdiff serve`
