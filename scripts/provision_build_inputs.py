@@ -30,9 +30,9 @@ CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
 # Immutable core release/v0.0.3-rc head (merge of Core #335: implied-end HTML text, Markdown headings).
 # Override only for deliberate integration builds, never a moving branch.
 CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "1ef6183f4cc90bf874da25e7c7cd2dc71770359b")
-# Registry #17 pins the exact successful C/C++ character-literal CI artifact.
+# Registry #27 pins plugin-sdk v0.0.3-beta.1 batches 1 and 2 (17 parser components).
 # Each staged component remains separately verified by source commit and SHA-256.
-REGISTRY_REF = "5a91639eb533ccb88fa544c1b73890fe54e50830"
+REGISTRY_REF = "80fb9df3680b033841a712bf7d0e7dc54bf45017"
 
 
 def load_reviewed_registry(get, api: str, org: str):
