@@ -22,9 +22,10 @@ because the only stable release, 0.0.1, has been yanked.
 Requires **Python 3.12+**. The wheel bundles the Rust engine and language parser
 components; built-in parsing needs no separate component download.
 
-**Platform limitation:** PowerShell is unavailable on Windows ARM64
-because of the tracked compiler limitation in [#42](https://github.com/buchochelliq-labs/intentumdiff-python/issues/42).
-Rust reports this parser as unavailable; the package does not substitute a Python engine.
+**Windows ARM64:** PowerShell works with the bundled component. A PowerShell component whose
+SHA-256 Rust has not vetted for Windows ARM64 is still reported as unavailable there, because
+unvetted builds can abort the process when compiled ([#42](https://github.com/buchochelliq-labs/intentumdiff-python/issues/42)).
+The package does not substitute a Python engine.
 
 > The distribution is `intentumdiff-python`; the import package is `intentumdiff`.
 
