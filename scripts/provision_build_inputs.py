@@ -268,21 +268,28 @@ def _successful_artifact_runs(get, api: str, org: str, repo: str, ref: str | Non
     """Search bounded run history without losing pinned builds behind scheduled jobs."""
     import json
     base_query = "status=success&per_page=100"
-    queries = [f"{base_query}&head_sha={ref}", base_query] if ref else [base_query]
+    # Each query is (query, needs_conclusion_check). GitHub's status filter can leave
+    # out a completed, successful run that is listed by commit (lua-parser run
+    # 48327565054 at 8a53b4e on 2026-12-09, in both views and on every retry). The last
+    # query lists the exact commit without a status filter and keeps only runs whose
+    # conclusion is success.
+    queries = ([(f"{base_query}&head_sha={ref}", False), (base_query, False),
+                (f"per_page=100&head_sha={ref}", True)] if ref else [(base_query, False)])
     # A successful 200 response can temporarily omit a known pinned build from
     # both views (observed for Haskell and Make in run 37341204158). Retry the
     # exact lookup twice; never substitute another revision or bypass checksums.
     import time
     attempts = 3 if ref else 1
     for attempt in range(attempts):
-        for query in queries:
+        for query, needs_conclusion_check in queries:
             result: list[dict] = []
             for page in range(1, 11):
                 runs = json.loads(get(f"{api}/repos/{org}/{repo}/actions/runs?{query}&page={page}"))
                 batch = runs.get("workflow_runs") or []
                 result.extend(run for run in batch
                               if (not ref or run.get("head_sha") == ref)
-                              and not run.get("path", "").startswith("dynamic/"))
+                              and not run.get("path", "").startswith("dynamic/")
+                              and (not needs_conclusion_check or run.get("conclusion") == "success"))
                 if len(batch) < 100:
                     break
             if result:

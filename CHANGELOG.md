@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Build-input provisioning finds a parser's CI run when GitHub's `status=success` run listing
+  leaves it out: as a last lookup it lists runs at the exact pinned commit with no status filter
+  and keeps only those that concluded `success`. The pin and checksum checks are unchanged.
 - `CORE_REF` pins core `90852b43e2ddf8a96ba0c1508acffd56c8bda786` (core #353). Since core #335:
   - declarative-block fixes from MetaForge dogfooding: block renames, cross-parent moves,
     reshaped values and attribute facts; a block that is moved and edited is a MOVE plus its
