@@ -30,9 +30,9 @@ CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
 # Immutable core release/v0.0.3-rc head (merge of Core #353: registry df0b70f lock, PowerShell ARM64 digest).
 # Override only for deliberate integration builds, never a moving branch.
 CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "90852b43e2ddf8a96ba0c1508acffd56c8bda786")
-# Registry #28 pins plugin-sdk v0.0.3-beta.1 batches 1 to 6 and the Puppet quote-spelling fix.
+# Registry #29 pins plugin-sdk v0.0.3-beta.1 batches 1 to 7 and registers MetaForge.
 # Each staged component remains separately verified by source commit and SHA-256.
-REGISTRY_REF = "df0b70f371fcc03b155e41071d2ba748e559a16e"
+REGISTRY_REF = "8e1f63819755b1b6b528807f3c2b8049e564ce8b"
 
 
 def load_reviewed_registry(get, api: str, org: str):

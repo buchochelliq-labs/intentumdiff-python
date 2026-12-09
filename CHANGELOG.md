@@ -13,9 +13,13 @@
     equivalent for Puppet, Python, JavaScript, TypeScript, Ruby, PHP and Perl (core #352).
   - Windows ARM64 admits the registry #28 PowerShell component (`e665b329…`), which its parser's
     CI compiled on real Windows ARM64 with fuel-metered Wasmtime 48.0.7 (core #353).
-- The reviewed registry is `df0b70f371fcc03b155e41071d2ba748e559a16e` (registry #27, #28). It pins
-  the parsers migrated to plugin-sdk v0.0.3-beta.1, which run the SDK's compliance suite in CI,
-  and the Puppet parser that hashes `"a"` and `'a'` the same way (puppet-parser#4).
+- The reviewed registry is `8e1f63819755b1b6b528807f3c2b8049e564ce8b` (registry #27, #28, #29). It
+  pins batches 1 to 7 of the parsers migrated to plugin-sdk v0.0.3-beta.1, which run the SDK's
+  compliance suite in CI, and
+  the Puppet parser that hashes `"a"` and `'a'` the same way (puppet-parser#4). Batch 7 adds
+  nesting-depth guards (clojure, css, dart, elixir, go, lua, ruby, scala, squirrel, zig) and
+  empty-input roots (delphi, dart, elixir, squirrel, xml). The registry also lists the MetaForge
+  (MFL) parser; it is bundled but not yet wired into language discovery.
 - The `serve` extra no longer caps `opentelemetry-api` below 1.46. It excludes only 1.46.0, the one
   release whose changed private `_logs.get_logger` signature made FastAPI fail every request;
   1.46.1 works with FastAPI 0.162, 0.164, 0.165.1 and 0.165.2.
