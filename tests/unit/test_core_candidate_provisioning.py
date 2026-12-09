@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "5a91639eb533ccb88fa544c1b73890fe54e50830"  # Registry #26: final 0.0.3 parser fixes and benchmark-regression fixes
+    expected = "80fb9df3680b033841a712bf7d0e7dc54bf45017"  # Registry #27: plugin-sdk v0.0.3-beta.1 batches 1 and 2
     seen = []
     def get(url, **kwargs):
         seen.append(url)
