@@ -77,14 +77,13 @@ class TestJavascript(CodeScenarioSuite):
             "class Box {\n  get() {\n    return this.v;\n  }\n}\n",
             "class Box {\n  @cached\n  get() {\n    return this.v;\n  }\n}\n",
             exact_total=1),
-        # Python gets this in 2 (import ADDITION + one statement MODIFICATION, the #33
-        # shape-gated decomposition); here the rewritten return also emits a call ADDITION.
+        # Same shape as Python: an import ADDITION plus one return_statement MODIFICATION
+        # (the #33 shape-gated decomposition). Before core 90852b4 the rewritten return
+        # also emitted a call_expression ADDITION, so the total was 3.
         "add_import_and_use": Case(
             "function f(p) {\n  return p;\n}\n",
             'import path from "path";\n\nfunction f(p) {\n  return path.basename(p);\n}\n',
-            exact_total=2,
-            xfail="the rewritten return emits an extra call_expression ADDITION, so the "
-                  "total is 3"),
+            exact_total=2),
         # Issue #30: async-ness must survive into the tree — the toggle is a semantic change
         # (every call site now gets a Promise), so it can never be style-only. tree-sitter
         # parses `async function` as a plain `function_declaration` whose `async` keyword is
