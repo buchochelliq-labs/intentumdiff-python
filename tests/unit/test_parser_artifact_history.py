@@ -58,7 +58,7 @@ def test_empty_filtered_lookup_never_substitutes_a_different_commit(monkeypatch)
             {'id': 8, 'head_sha': 'other', 'path': '.github/workflows/ci.yml'},
         ]}).encode()
     assert stage(get, 'https://api.github.com', 'org', 'repo', 'pinned') == []
-    assert len(seen) == 6
+    assert len(seen) == 9
 
 
 def test_transient_empty_history_is_retried_without_changing_pin(monkeypatch):
@@ -69,7 +69,30 @@ def test_transient_empty_history_is_retried_without_changing_pin(monkeypatch):
     pinned = {'id': 7, 'head_sha': 'pinned', 'path': '.github/workflows/ci.yml'}
     def get(url):
         seen.append(url)
-        return json.dumps({'workflow_runs': [] if len(seen) <= 2 else [pinned]}).encode()
+        return json.dumps({'workflow_runs': [] if len(seen) <= 3 else [pinned]}).encode()
     assert stage(get, 'https://api.github.com', 'org', 'repo', 'pinned') == [pinned]
-    assert len(seen) == 3
+    assert len(seen) == 4
     assert 'head_sha=pinned' in seen[-1]
+
+
+def test_status_filter_gap_recovers_successful_run_listed_by_commit():
+    # GitHub's status=success view left out a completed, successful CI run that
+    # the plain head_sha listing showed (lua-parser run 48327565054 at 8a53b4e).
+    stage = runpy.run_path(str(Path(__file__).resolve().parents[2] / 'scripts/provision_build_inputs.py'))['_successful_artifact_runs']
+    seen = []
+    ci = {'id': 7, 'head_sha': 'pinned', 'path': '.github/workflows/ci.yml', 'conclusion': 'success'}
+    def get(url):
+        seen.append(url)
+        if 'status=success' in url:
+            return json.dumps({'workflow_runs': [
+                {'id': 6, 'head_sha': 'pinned', 'path': 'dynamic/github-code-scanning/codeql'},
+            ]}).encode()
+        assert 'head_sha=pinned' in url
+        return json.dumps({'workflow_runs': [
+            ci,
+            {'id': 8, 'head_sha': 'pinned', 'path': '.github/workflows/ci.yml', 'conclusion': 'failure'},
+            {'id': 9, 'head_sha': 'pinned', 'path': '.github/workflows/ci.yml', 'conclusion': None},
+            {'id': 10, 'head_sha': 'other', 'path': '.github/workflows/ci.yml', 'conclusion': 'success'},
+        ]}).encode()
+    assert stage(get, 'https://api.github.com', 'org', 'repo', 'pinned') == [ci]
+    assert len(seen) == 3
