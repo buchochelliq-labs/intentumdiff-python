@@ -1,6 +1,33 @@
 # Changelog
 
-## v0.0.3b3 — pre-release (unreleased)
+## v0.0.3b4 — pre-release (unreleased)
+
+- Build-input provisioning finds a parser's CI run when GitHub's `status=success` run listing
+  leaves it out: as a last lookup it lists runs at the exact pinned commit with no status filter
+  and keeps only those that concluded `success`. The pin and checksum checks are unchanged.
+- `CORE_REF` pins core `90852b43e2ddf8a96ba0c1508acffd56c8bda786` (core #353). Since core #335:
+  - declarative-block fixes from MetaForge dogfooding: block renames, cross-parent moves,
+    reshaped values and attribute facts; a block that is moved and edited is a MOVE plus its
+    edits (core #338); files with no bundled parser are reviewed as text (core #343) (core #346);
+  - a local variable rename inside a block or a C/C++ function is one rename (core #317, #348);
+  - a same-position leaf edit under a flattened wrapper is one MODIFICATION, not a deletion plus
+    an addition (core #350);
+  - a string whose only change is its quote character, with a plain body, is proved
+    equivalent for Puppet, Python, JavaScript, TypeScript, Ruby, PHP and Perl (core #352).
+  - Windows ARM64 admits the registry #28 PowerShell component (`e665b329…`), which its parser's
+    CI compiled on real Windows ARM64 with fuel-metered Wasmtime 48.0.7 (core #353).
+- The reviewed registry is `8e1f63819755b1b6b528807f3c2b8049e564ce8b` (registry #27, #28, #29). It
+  pins batches 1 to 7 of the parsers migrated to plugin-sdk v0.0.3-beta.1, which run the SDK's
+  compliance suite in CI, and
+  the Puppet parser that hashes `"a"` and `'a'` the same way (puppet-parser#4). Batch 7 adds
+  nesting-depth guards (clojure, css, dart, elixir, go, lua, ruby, scala, squirrel, zig) and
+  empty-input roots (delphi, dart, elixir, squirrel, xml). The registry also lists the MetaForge
+  (MFL) parser; it is bundled but not yet wired into language discovery.
+- The `serve` extra no longer caps `opentelemetry-api` below 1.46. It excludes only 1.46.0, the one
+  release whose changed private `_logs.get_logger` signature made FastAPI fail every request;
+  1.46.1 works with FastAPI 0.162, 0.164, 0.165.1 and 0.165.2.
+
+## v0.0.3b3 — pre-release (2026-12-07)
 
 - The `serve` extra caps `opentelemetry-api` below 1.46. FastAPI 0.165 calls a private
   OpenTelemetry function whose signature changed in 1.46.0, which made every `intentumdiff serve`

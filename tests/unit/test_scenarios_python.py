@@ -59,11 +59,11 @@ class TestPython(CodeScenarioSuite):
             additions=("import_statement",), exact_total=2),
         # Issue #41: a trivial body replaced by a real body is MEANINGFUL, never style-only.
         # (pass was pruned from the semantic tree, so pass -> print() had no deletion side and
-        # vanished into a false style-only. Current honest shape: statement MODIFICATION +
-        # call ADDITION; compacting to one MODIFICATION may tighten this pin later.)
+        # vanished into a false style-only. Since core 90852b4 the call is part of the one
+        # statement MODIFICATION, `pass` -> `print(...)`, as for Go and Elixir.)
         "trivial_body_to_real_body": Case(
             'def aaa():\n    pass\n',
             'def aaa():\n    print("Hello, World!")\n',
-            exact_total=2),
+            not_style_only=True, exact_total=1),
         "style_only": Case(_PY, _PY.replace("    return a + b", "    return a  +  b"), style_only=True),
     }
