@@ -27,10 +27,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
-# Immutable core release/v0.0.3-rc head (merge of Core #335: implied-end HTML text, Markdown headings).
+# Immutable core release/v0.0.3-rc head (merge of Core #353: registry df0b70f lock, PowerShell ARM64 digest).
 # Override only for deliberate integration builds, never a moving branch.
-CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "7698f69c3422fc850c30c04ea3be521ae9699784")
-# Registry #27 pins plugin-sdk v0.0.3-beta.1 batches 1 and 2 (17 parser components).
+CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "90852b43e2ddf8a96ba0c1508acffd56c8bda786")
+# Registry #28 pins plugin-sdk v0.0.3-beta.1 batches 1 to 6 and the Puppet quote-spelling fix.
 # Each staged component remains separately verified by source commit and SHA-256.
 REGISTRY_REF = "df0b70f371fcc03b155e41071d2ba748e559a16e"
 
