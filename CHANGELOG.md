@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.0.3b4 — pre-release (unreleased)
 
 - Build-input provisioning finds a parser's CI run when GitHub's `status=success` run listing
   leaves it out: as a last lookup it lists runs at the exact pinned commit with no status filter
