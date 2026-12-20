@@ -56,8 +56,7 @@ class TestGo(CodeScenarioSuite):
             _GO.replace("func add(a, b int) int {\n\treturn a + b",
                         "func add(x, y int) int {\n\treturn x + y"),
             renames=(("a", "x"), ("b", "y")),
-            forbid_node_types=("type_identifier",),
-            xfail="param rename drags the shared `int` type_identifier into a MOVE"),
+            forbid_node_types=("type_identifier",)),
         # As in Python: the LIS keeps the first entity stationary, so `add` is the mover.
         "move_fn": Case(
             'package main\n\nfunc greet(name string) {\n\tprintln("Hi")\n}\n\n'

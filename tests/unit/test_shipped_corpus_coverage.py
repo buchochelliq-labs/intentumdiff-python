@@ -24,8 +24,9 @@ def test_each_shipped_parser_language_has_a_source_corpus_fixture() -> None:
         for path in _CORPUS.iterdir()
         if path.is_dir() and (path / "playground.expect.json").is_file()
     }
-    # 0.0.2's explicitly accepted language surface is 74, including gitignore.
-    assert len(shipped) == 74, f"0.0.2 manifest language count drifted: {len(shipped)}"
+    # 0.0.2's explicitly accepted language surface was 74, including gitignore; 0.0.3
+    # wires the bundled MetaForge (MFL) parser, making 75.
+    assert len(shipped) == 75, f"manifest language count drifted: {len(shipped)}"
     assert fixtures == shipped, (
         f"missing source corpus: {sorted(shipped - fixtures)}; "
         f"unshipped corpus: {sorted(fixtures - shipped)}"

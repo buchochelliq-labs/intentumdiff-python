@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.0.3b5 — pre-release (unreleased)
+
+- `.mfl` files (Metaforge Modelling Language) are reviewed with the bundled MetaForge parser
+  instead of as plain text. `mfl` is the 75th shipped language: it has a parser entry point, a
+  manifest route, a corpus fixture and a construct-edit matrix like every other language.
+- `CORE_REF` pins core `86d72c019a175ddcce0c17b09115c90e2b3de987` (core #363). Since core #353,
+  change descriptions say more about what happened:
+  - rewrites are named: a concatenation turned into an interpolated string, a block body turned
+    into an expression body, an inlined variable, a shorthand property, a wrapped expression;
+  - a changed signature shows the old and new header, and an edited call argument names its call;
+  - a value update names its key, and in block-structured models its field
+    (`... in assignment('max_length') of block('sales.lead.company')`);
+  - one edit is reported once: a rename is no longer repeated per use, and an update in place is
+    not called moved;
+  - swapping two named blocks (MetaForge options, Terraform resources) is a move instead of an
+    incomplete review, and an MFL block's `attribute_count` is the same on every entry point;
+  - string interpolation counts as computation in the `has_computation` fact.
+  The Go parameter-rename scenario and the assembly `rename_entity` matrix cell were expected
+  failures and now pass.
+
 ## v0.0.3b4 — pre-release (unreleased)
 
 - Build-input provisioning finds a parser's CI run when GitHub's `status=success` run listing

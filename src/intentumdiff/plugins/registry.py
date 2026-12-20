@@ -196,6 +196,7 @@ _FIRST_PARTY_PARSER_ENTRYPOINT_FALLBACKS: dict[str, str] = {
     "dockerfile": "dockerfile_parser_entry",
     "vbnet": "vbnet_parser_entry",
     "squirrel": "squirrel_parser_entry",
+    "mfl": "metaforge_parser_entry",
     "puppet": "puppet_parser_entry",
     "hcl": "terraform_parser_entry",
     "delphi": "delphi_parser_entry",

@@ -473,13 +473,15 @@ def test_go_entity_anchoring_prevents_cross_scope_rename_and_shift_move_noise() 
         and change.new_node.id != added_subtract_id
         and change.new_node.id.startswith(f"{added_subtract_id}.")
     ]
-    # The main-body rewrite must surface its real edits: the deleted assignment statement and
-    # the new subtract call site (both were invisible before the issue #31 fixes).
+    # The main-body rewrite must surface its real edits: the removed `result := add(3, 4)`
+    # binding and the new subtract call site (both were invisible before the issue #31 fixes).
+    # The binding's value moved into its one use, so the engine reports the pair as an inlined
+    # variable (core #363) rather than a bare deletion of the declaration.
     assert any(
-        change.old_node is not None
-        and change.old_node.node_type == "short_var_declaration"
-        for change in _changes(diff, ChangeType.DELETION)
+        change.description.startswith("Inline variable 'result'")
+        for change in _changes(diff, ChangeType.MODIFICATION)
     )
+    assert not _changes(diff, ChangeType.DELETION)
     assert any(
         desc.label == "subtract"
         for change in _changes(diff, ChangeType.ADDITION)
