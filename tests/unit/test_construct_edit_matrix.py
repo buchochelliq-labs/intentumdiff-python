@@ -50,7 +50,7 @@ _IDS = [f"{manifest['language']}-{verb}" for _, manifest, _, verb in _CASES]
 def test_construct_edit_matrix_covers_every_corpus_language() -> None:
     """A missing matrix/manifest must not shrink the parametrized acceptance set."""
     dirs = {p.name for p in _CORPUS_ROOT.iterdir() if p.is_dir()}
-    assert len(dirs) == 74, f"expected 74 fixture languages, found {len(dirs)}"
+    assert len(dirs) == 75, f"expected 75 fixture languages, found {len(dirs)}"
     matrix_dirs = {p.parent.name for p in _CORPUS_ROOT.glob("*/edit_matrix.expect.json")}
     assert matrix_dirs == dirs, f"missing edit matrices: {sorted(dirs - matrix_dirs)}"
     actual_pairs = {(source.parent.name, verb) for source, _, _, verb in _CASES}

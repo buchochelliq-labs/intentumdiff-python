@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.0.3b5 — pre-release (unreleased)
+
+- `.mfl` files (Metaforge Modelling Language) are reviewed with the bundled MetaForge parser
+  instead of as plain text. `mfl` is the 75th shipped language: it has a parser entry point, a
+  manifest route, a corpus fixture and a construct-edit matrix like every other language.
+
 ## v0.0.3b4 — pre-release (unreleased)
 
 - Build-input provisioning finds a parser's CI run when GitHub's `status=success` run listing
