@@ -19,6 +19,10 @@
   - string interpolation counts as computation in the `has_computation` fact.
   The Go parameter-rename scenario and the assembly `rename_entity` matrix cell were expected
   failures and now pass.
+- `CORE_REF` pins core `af3775c139f776531ca8d953db5ec76a1542c4b4` (core #364). Core's external
+  benchmark inventory now includes MetaForge, so the external-binding check expects a
+  75-language report. A truncated statement that loses its value (`return 1;` -> `return`)
+  reports the deleted value instead of an incomplete review.
 
 ## v0.0.3b4 — pre-release (unreleased)
 

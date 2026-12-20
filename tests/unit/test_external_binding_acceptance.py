@@ -83,7 +83,7 @@ def inputs(tmp_path):
     (parsers / 'python_parser.wasm').write_bytes(b'component')
     case = dict(id='repair', expected={}, required=False, old_path='old', new_path='new', old_sha256=sha(b'1'), new_sha256=sha(b'2'))
     manifest = dict(schema_version=1, cases=[case])
-    languages = [dict(language_id=f'language-{i}') for i in range(74)]
+    languages = [dict(language_id=f'language-{i}') for i in range(75)]
     ledger = dict(schema_version=1, languages=languages)
     staged = dict(schema_version=1, components=[dict(component='python_parser.wasm', sha256=sha(b'component'))])
     encode = lambda value: json.dumps(value).encode()
