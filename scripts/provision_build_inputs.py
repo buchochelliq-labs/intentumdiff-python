@@ -29,7 +29,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
 # Immutable core release/v0.0.3-rc head (merge of Core #353: registry df0b70f lock, PowerShell ARM64 digest).
 # Override only for deliberate integration builds, never a moving branch.
-CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "86d72c019a175ddcce0c17b09115c90e2b3de987")
+CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "af3775c139f776531ca8d953db5ec76a1542c4b4")
 # Registry #29 pins plugin-sdk v0.0.3-beta.1 batches 1 to 7 and registers MetaForge.
 # Each staged component remains separately verified by source commit and SHA-256.
 REGISTRY_REF = "8e1f63819755b1b6b528807f3c2b8049e564ce8b"
