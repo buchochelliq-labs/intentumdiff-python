@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "8e1f63819755b1b6b528807f3c2b8049e564ce8b"  # Registry #29: plugin-sdk v0.0.3-beta.1 batch 7, MetaForge
+    expected = "590a2564293278641fc83ef94dd030a77ba9ce15"  # Registry #30: Dart template substitutions
     seen = []
     def get(url, **kwargs):
         seen.append(url)

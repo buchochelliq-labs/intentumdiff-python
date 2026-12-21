@@ -23,6 +23,9 @@
   benchmark inventory now includes MetaForge, so the external-binding check expects a
   75-language report. A truncated statement that loses its value (`return 1;` -> `return`)
   reports the deleted value instead of an incomplete review.
+- The reviewed registry is `590a2564293278641fc83ef94dd030a77ba9ce15` (registry #30). It re-pins
+  the Dart parser (dart-parser#5), which keeps the `${...}` substitutions of an interpolated
+  string, so a concatenation rewritten as interpolation is named instead of shown as a plain edit.
 
 ## v0.0.3b4 — pre-release (unreleased)
 
