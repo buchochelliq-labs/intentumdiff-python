@@ -150,6 +150,10 @@ def terraform_parser_entry() -> str:
     return _wasm("terraform_parser.wasm")
 
 
+def metaforge_parser_entry() -> str:
+    return _wasm("metaforge_parser.wasm")
+
+
 def delphi_parser_entry() -> str:
     return _wasm("delphi_parser.wasm")
 

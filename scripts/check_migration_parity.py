@@ -189,7 +189,7 @@ _RELEASE_CORPUS_LANGUAGES = frozenset("""
     abap adf asciidoc asm assemblyscript astro bash c clojure cmake cpp csharp css dart
     databricks-workflow databricks dax delphi dockerfile elixir generic gitignore go
     gomod graphql groovy haskell hcl html ini java javascript json kotlin latex lua m
-    make markdown mdx ocaml odin perl php plsql po postscript powershell proto puppet
+    make markdown mdx mfl ocaml odin perl php plsql po postscript powershell proto puppet
     python qsharp r reasonml ruby rust sas scala scss sql squirrel svelte swift toml
     tsql tsx typescript vbnet vue wast wat xml yaml zig
 """.split())
@@ -201,7 +201,7 @@ def full_corpus_cases() -> list[dict]:
     each native/Python result must pass source-derived expectations separately.
     """
     root = Path(__file__).resolve().parents[1] / "tests/fixtures/corpus"
-    assert root.is_dir(), "74-language corpus directory is missing"
+    assert root.is_dir(), "75-language corpus directory is missing"
     directories = sorted(p for p in root.iterdir() if p.is_dir())
     actual_languages = {directory.name for directory in directories}
     assert actual_languages == _RELEASE_CORPUS_LANGUAGES, (
@@ -390,7 +390,7 @@ def check_available_corpus_parser(
     """Only Rust may lift a platform restriction, using pinned staged bytes.
 
     This is a release gate, not a Python fallback. A missing manifest, missing
-    artifact, unavailable C ABI or digest mismatch keeps the 74-language gate
+    artifact, unavailable C ABI or digest mismatch keeps the 75-language gate
     blocked. No language can be silently waived.
     """
     from intentumdiff.rust_core import _c_abi_call
@@ -603,7 +603,7 @@ def check_astro_interpolation_exact(case: dict, diff: dict) -> None:
 
 
 def requires_direct_c_abi_review(case: dict) -> bool:
-    """All 74 language additions and every source-derived mutation require C ABI parity."""
+    """All 75 language additions and every source-derived mutation require C ABI parity."""
     return 'corpus_language' in case
 
 
@@ -655,7 +655,7 @@ def run_native_probe(native: Path, request: dict, case_id: str) -> dict:
 
 
 def dedicated_source_cases() -> list[dict]:
-    """Additional source-judged Rust/C ABI/Python cases beyond the 74 languages.
+    """Additional source-judged Rust/C ABI/Python cases beyond the 75 languages.
 
     Keep these mandatory in release acceptance. Unit tests that only exercise
     locale transport may replace this explicit fixture factory, not the gate.
@@ -709,7 +709,7 @@ def main():
     corpus_cases = full_corpus_cases()
     cases.extend(corpus_cases)
     cases.extend(dedicated_source_cases())
-    # full_corpus_cases independently enforces the exact 74-language inventory.
+    # full_corpus_cases independently enforces the exact 75-language inventory.
     records = []
     original = Path.cwd()
     with tempfile.TemporaryDirectory() as directory:

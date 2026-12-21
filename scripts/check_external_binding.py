@@ -142,8 +142,8 @@ def load_inputs(core_report: Path, fixtures: Path, parsers: Path):
     if report['declared_cases'] != len(cases) or report['executed_cases'] != len(cases):
         raise ValueError('Rust report did not execute the complete fixture inventory')
     languages = {entry['language_id'] for entry in ledger['languages']}
-    if len(languages) != 74 or {entry['language_id'] for entry in report['languages']} != languages:
-        raise ValueError('incomplete 74-language report inventory')
+    if len(languages) != 75 or {entry['language_id'] for entry in report['languages']} != languages:
+        raise ValueError('incomplete 75-language report inventory')
     for case in cases:
         if rows[case['id']]['case'] != case:
             raise ValueError(f"fixture definition differs: {case['id']}")

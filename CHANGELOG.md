@@ -1,6 +1,42 @@
 # Changelog
 
-## v0.0.3b4 — pre-release (unreleased)
+## v0.0.3b5 — pre-release (unreleased)
+
+- `.mfl` files (Metaforge Modelling Language) are reviewed with the bundled MetaForge parser
+  instead of as plain text. `mfl` is the 75th shipped language: it has a parser entry point, a
+  manifest route, a corpus fixture and a construct-edit matrix like every other language.
+- `CORE_REF` pins core `05bbdab9445f88996754cc39d41a43ac5186af0f` (core #354, #362 to #367). Change
+  descriptions say more about what happened:
+  - rewrites are named: a concatenation turned into an interpolated string (now also in Kotlin,
+    Swift, VB.NET and Dart) or a format call, a block body turned into an expression body, an
+    inlined variable, a shorthand property, a wrapped expression, a `var` -> `const` keyword
+    change, a function turned into an arrow function, an added type annotation (including a
+    declared type on an untyped Groovy parameter or definition), `n * n` -> `n.pow(2)`, a C++
+    parameter taken by const reference, a Delphi parameter made `const`;
+  - a changed signature shows the old and new header, and an edited call argument names its call;
+  - a value update names its key, and in block-structured models its field
+    (`... in assignment('max_length') of block('sales.lead.company')`);
+  - one edit is reported once: a rename is no longer repeated per use, and an update in place is
+    not called moved;
+  - swapping two named blocks (MetaForge options, Terraform resources) is a move instead of an
+    incomplete review, and an MFL block's `attribute_count` is the same on every entry point;
+  - a truncated statement that loses its value (`return 1;` -> `return`) reports the deleted value
+    instead of an incomplete review;
+  - string interpolation counts as computation in the `has_computation` fact.
+  The Go parameter-rename scenario and the assembly `rename_entity` matrix cell were expected
+  failures and now pass. Core's external benchmark inventory includes MetaForge, so the
+  external-binding check expects a 75-language report, and core's benchmark lock follows the same
+  registry commit as `REGISTRY_REF`.
+- The reviewed registry is `62e0833f3d34dece2aa17058ff853b032e76df7f` (registry #30, #31). It
+  re-pins:
+  - Dart (dart-parser#5), which keeps the `${...}` substitutions of an interpolated string, so a
+    concatenation rewritten as interpolation is named instead of shown as a plain edit;
+  - Groovy (groovy-parser#7 to #10): every untyped parameter is kept (`def add(a, b)` lost `a`),
+    and declared types are projected, so `name` -> `String name` is reported;
+  - Odin (odin-parser#10): calls are labelled by their callee;
+  - T-SQL (tsql-parser#13): one `select_item` per column in multi-line select lists.
+
+## v0.0.3b4 — pre-release (2026-12-10)
 
 - Build-input provisioning finds a parser's CI run when GitHub's `status=success` run listing
   leaves it out: as a last lookup it lists runs at the exact pinned commit with no status filter

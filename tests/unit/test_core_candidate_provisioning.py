@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "8e1f63819755b1b6b528807f3c2b8049e564ce8b"  # Registry #29: plugin-sdk v0.0.3-beta.1 batch 7, MetaForge
+    expected = "62e0833f3d34dece2aa17058ff853b032e76df7f"  # Registry #31: Groovy, Odin, T-SQL fixes
     seen = []
     def get(url, **kwargs):
         seen.append(url)
