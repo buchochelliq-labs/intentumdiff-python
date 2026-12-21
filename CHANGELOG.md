@@ -23,9 +23,14 @@
   benchmark inventory now includes MetaForge, so the external-binding check expects a
   75-language report. A truncated statement that loses its value (`return 1;` -> `return`)
   reports the deleted value instead of an incomplete review.
-- The reviewed registry is `590a2564293278641fc83ef94dd030a77ba9ce15` (registry #30). It re-pins
-  the Dart parser (dart-parser#5), which keeps the `${...}` substitutions of an interpolated
-  string, so a concatenation rewritten as interpolation is named instead of shown as a plain edit.
+- The reviewed registry is `62e0833f3d34dece2aa17058ff853b032e76df7f` (registry #30, #31). It
+  re-pins:
+  - Dart (dart-parser#5), which keeps the `${...}` substitutions of an interpolated string, so a
+    concatenation rewritten as interpolation is named instead of shown as a plain edit;
+  - Groovy (groovy-parser#7 to #10): every untyped parameter is kept (`def add(a, b)` lost `a`),
+    and declared types are projected, so `name` -> `String name` is reported;
+  - Odin (odin-parser#10): calls are labelled by their callee;
+  - T-SQL (tsql-parser#13): one `select_item` per column in multi-line select lists.
 
 ## v0.0.3b4 — pre-release (unreleased)
 
