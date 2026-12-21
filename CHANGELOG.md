@@ -23,6 +23,15 @@
   benchmark inventory now includes MetaForge, so the external-binding check expects a
   75-language report. A truncated statement that loses its value (`return 1;` -> `return`)
   reports the deleted value instead of an incomplete review.
+- `CORE_REF` pins core `05bbdab9445f88996754cc39d41a43ac5186af0f` (core #365, #366, #367). More
+  rewrites are named instead of shown as bare updates:
+  - a declaration keyword change (`var` -> `const`), a function turned into an arrow function, an
+    added type annotation, and a concatenation turned into a format call;
+  - `n * n` -> `n.pow(2)`, a C++ parameter taken by const reference, a Delphi parameter made
+    `const`;
+  - concatenation -> interpolation in Kotlin, Swift and VB.NET;
+  - a declared type added to an untyped Groovy parameter or definition.
+  Core's benchmark lock follows the same registry commit as `REGISTRY_REF`.
 - The reviewed registry is `62e0833f3d34dece2aa17058ff853b032e76df7f` (registry #30, #31). It
   re-pins:
   - Dart (dart-parser#5), which keeps the `${...}` substitutions of an interpolated string, so a
