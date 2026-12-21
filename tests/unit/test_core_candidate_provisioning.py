@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "590a2564293278641fc83ef94dd030a77ba9ce15"  # Registry #30: Dart template substitutions
+    expected = "62e0833f3d34dece2aa17058ff853b032e76df7f"  # Registry #31: Groovy, Odin, T-SQL fixes
     seen = []
     def get(url, **kwargs):
         seen.append(url)
