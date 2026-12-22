@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- A formatting-only Python file no longer fails the whole live-server workspace review
+  (`{"op": "review"}`) with `native_review_uncertified: working tree: Rust batch did not
+  complete every file`. That broke the VS Code extension's review of any workspace holding
+  one. The file is now reviewed as style-only (`generic.style_only_shortcut.source_equivalence`),
+  as `intentumdiff git` already reported it, and every other changed file is reviewed with it.
+  `CORE_REF` pins core `dec42e11ae20ec55096f23757e2f86d2810615e5` (core #369, #370).
+
 ## v0.0.3b5 — pre-release (2026-12-21)
 
 - `.mfl` files (Metaforge Modelling Language) are reviewed with the bundled MetaForge parser
