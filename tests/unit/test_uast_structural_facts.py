@@ -84,3 +84,18 @@ def test_the_fields_exist_on_the_model_at_all():
     fields = set(NodeFacts.model_fields)
     for name in ("early_exit_count", "negated_condition_count", "has_guard_clause"):
         assert name in fields, f"{name} missing from NodeFacts - Rust emits it, so it would be dropped"
+
+
+def test_construct_kind_is_a_declared_fact():
+    """Core names the kind of each changed node (`construct_kind`, core #373).
+
+    NodeFacts forbids unknown keys, so a core that emits the fact fails validation against a
+    model without the field. Declared here before the pin moves, so the two can land in
+    either order.
+    """
+    from intentumdiff.core.models import NodeFacts
+
+    assert "construct_kind" in NodeFacts.model_fields
+    assert NodeFacts.model_validate({"construct_kind": "call"}).construct_kind == "call"
+    assert NodeFacts().construct_kind is None
+
