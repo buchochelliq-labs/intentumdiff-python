@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- `CORE_REF` pins core `9e711b0ac493918665cf9362b9c5cbb2b398773d` (core #369) and the reviewed
+  registry is `eb878efcf73e9659bd9dd57528bfc1d613acd57d` (registry #32), which re-pins Groovy
+  (groovy-parser#11). In Groovy:
+  - typing a `def` method is one signature update
+    (`Update signature method_declaration('greet'): 'def greet(name)' -> 'String greet(String name)'`)
+    instead of a deleted method plus an inserted one;
+  - a type given to a `def` local or field is named
+    (`Add type annotation 'int' to local_variable_declaration('int count = 1')`), not a bare insert;
+  - every method is a `method_declaration`; a `def` method was a `function_definition`;
+  - moving a typed method next to a `def` one is a move. The grammar parsed the typed method
+    differently depending on where it sat, so the move read as a deleted method plus an inserted
+    one. The `swap_siblings` matrix cell was an expected failure and now passes.
+
 ## v0.0.3b5 — pre-release (2026-12-21)
 
 - `.mfl` files (Metaforge Modelling Language) are reviewed with the bundled MetaForge parser
