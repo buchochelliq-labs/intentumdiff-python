@@ -27,9 +27,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
-# Immutable core release/v0.0.3-rc head (merge of Core #369: registry eb878ef lock, Groovy def typing).
+# Immutable core: release/v0.0.3-rc at the merge of Core #370, which serves formatting-only
+# Python files in the live-server workspace review instead of failing the whole review.
+# It includes Core #369 (registry eb878ef lock, Groovy def typing).
 # Override only for deliberate integration builds, never a moving branch.
-CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "9e711b0ac493918665cf9362b9c5cbb2b398773d")
+CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "2a05191cdf767cb0acde5f8775e3b1d395118006")
 # Registry #32 re-pins Groovy (def and typed methods alike); #31 Groovy, Odin and T-SQL fixes; #30 Dart; #29 SDK batches 1 to 7 and MetaForge.
 # Each staged component remains separately verified by source commit and SHA-256.
 REGISTRY_REF = "eb878efcf73e9659bd9dd57528bfc1d613acd57d"

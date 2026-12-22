@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-- `CORE_REF` pins core `9e711b0ac493918665cf9362b9c5cbb2b398773d` (core #369) and the reviewed
-  registry is `eb878efcf73e9659bd9dd57528bfc1d613acd57d` (registry #32), which re-pins Groovy
+- A formatting-only Python file no longer fails the whole live-server workspace review
+  (`{"op": "review"}`) with `native_review_uncertified: working tree: Rust batch did not
+  complete every file`. That broke the VS Code extension's review of any workspace holding
+  one. The file is now reviewed as style-only (`generic.style_only_shortcut.source_equivalence`),
+  as `intentumdiff git` already reported it, and every other changed file is reviewed with it.
+  `CORE_REF` pins core `2a05191cdf767cb0acde5f8775e3b1d395118006` (the merge of core #370).
+- Core #369 is pinned and the reviewed registry is
+  `eb878efcf73e9659bd9dd57528bfc1d613acd57d` (registry #32), which re-pins Groovy
   (groovy-parser#11). In Groovy:
   - typing a `def` method is one signature update
     (`Update signature method_declaration('greet'): 'def greet(name)' -> 'String greet(String name)'`)
