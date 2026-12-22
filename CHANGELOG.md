@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.0.3b5 — pre-release (unreleased)
+## v0.0.3b5 — pre-release (2026-12-21)
 
 - `.mfl` files (Metaforge Modelling Language) are reviewed with the bundled MetaForge parser
   instead of as plain text. `mfl` is the 75th shipped language: it has a parser entry point, a
