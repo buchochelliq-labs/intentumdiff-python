@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `CORE_REF` pins core `f99c1a1b6a8aa86e0590043a302a4728aa7042c0` (the merge of core #374),
+  which brings in core #371 to #374:
+  - Descriptions name the kind of thing that changed in place of the grammar's node type where
+    that is the plainer word: `Insert -> preproc_include('<stdbool.h>')` reads
+    `Insert -> import('<stdbool.h>')`, and `method_declaration('add')` reads `function('add')`.
+    **Anything that matches description text on a node type name must follow the new wording**;
+    `node_type` on the nodes is unchanged.
+  - A change's own old and new node carry the `construct_kind` fact (the field was declared in
+    the previous entry).
+  - A T-SQL select-list edit is reported by column (core #371).
 - `NodeFacts` declares `construct_kind`: the canonical kind of a changed node (`"call"`,
   `"assignment"`, `"parameter"`, `"literal"`, ...), which core will emit on each change's own
   old and new node (core #373). It is `None` with the core pinned today; the field is declared
