@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `NodeFacts` declares `construct_kind`: the canonical kind of a changed node (`"call"`,
+  `"assignment"`, `"parameter"`, `"literal"`, ...), which core will emit on each change's own
+  old and new node (core #373). It is `None` with the core pinned today; the field is declared
+  first because `NodeFacts` rejects unknown keys.
 - A formatting-only Python file no longer fails the whole live-server workspace review
   (`{"op": "review"}`) with `native_review_uncertified: working tree: Rust batch did not
   complete every file`. That broke the VS Code extension's review of any workspace holding

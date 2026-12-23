@@ -172,6 +172,13 @@ class NodeFacts(BaseModel, frozen=True):
     early_exit_count: int | None = None
     negated_condition_count: int | None = None
     has_guard_clause: bool | None = None
+    #: The canonical kind of the changed node, in the same words for every language:
+    #: ``"call"`` | ``"assignment"`` | ``"parameter"`` | ``"binary_operation"`` | ``"literal"``
+    #: | ``"identifier"`` | ``"function"`` | ``"class"`` | ``"key_value"`` | … (the
+    #: intentumdiff-ast vocabulary). Set only on a change's own old/new node, not its
+    #: subtree, and ``None`` where the vocabulary has no category for the grammar's node
+    #: type — absent, never ``"unknown"``. An enum: no source, no identifiers, no literals.
+    construct_kind: str | None = None
     #: The body mutates state — an augmented assignment or an assignment to an
     #: attribute/subscript (``self.x = …``, ``a[i] = …``). Flag only, no target name.
     mutates: bool | None = None
