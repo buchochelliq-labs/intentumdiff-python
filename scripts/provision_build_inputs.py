@@ -31,7 +31,7 @@ CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
 # Python files in the live-server workspace review instead of failing the whole review.
 # It includes Core #369 (registry eb878ef lock, Groovy def typing).
 # Override only for deliberate integration builds, never a moving branch.
-CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "e2e2c1a854d0769c3e1cb93f99ab008c67cb71b1")
+CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "159f072ad0a59b7f1bbec49a0ff46ca52746f4d9")
 # Registry #32 re-pins Groovy (def and typed methods alike); #31 Groovy, Odin and T-SQL fixes; #30 Dart; #29 SDK batches 1 to 7 and MetaForge.
 # Each staged component remains separately verified by source commit and SHA-256.
 REGISTRY_REF = "eb878efcf73e9659bd9dd57528bfc1d613acd57d"

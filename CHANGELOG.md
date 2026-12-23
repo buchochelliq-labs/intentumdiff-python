@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `CORE_REF` pins core `159f072ad0a59b7f1bbec49a0ff46ca52746f4d9` (the merge of core #376).
+  `intentumdiff index --lsp` now asks the language server about function and type declarations,
+  not only parameters: the hover-target walk looked for node types no current parser emits.
+  Measured against real servers on the playground examples, answered targets go from 0 to 5
+  (Python, `pylsp`), 0 to 5 (Go, `gopls`) and 1 to 5 (Rust, `rust-analyzer`). Diffs do not run
+  enrichment, so diff output is unchanged.
 - `CORE_REF` pins core `e2e2c1a854d0769c3e1cb93f99ab008c67cb71b1` (the merge of core #375). `construct_kind` is right for two
   cases it had wrong: an Elixir `def` is `function` (was `call`) and `defmodule` is `class`; an
   SCSS `@include` is `call` (was `import`) and reads `Insert -> call('button-base')`. An SCSS
