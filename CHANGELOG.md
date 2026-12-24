@@ -2,7 +2,14 @@
 
 ## Unreleased
 
-- `rust_core.impact_review(repo_path, old_ref, new_ref)` returns core's impact graph: what else
+- New command `intentumdiff impact`: shows what else uses the functions a Git change deleted,
+  renamed, moved or gave a different signature, including in files the change did not touch.
+  `--depth N` goes on to the users of those, and `--format json` prints the graph. Python and
+  top-level functions only; it lists what it did not follow.
+- `CORE_REF` pins core `dd081b961ac43265ba6baad58391915a14bfda89` (the merge of core #387),
+  which brings in core #386 and #387: the impact graph can go past direct users, and its edges name
+  the function that is used in `used`, which was `changed`.
+- `rust_core.impact_review(repo_path, old_ref, new_ref, depth=1)` returns core's impact graph: what else
   uses the functions a Git change deleted, renamed, moved or gave a different signature,
   including in files the change did not touch. Python, top-level functions and direct users only;
   the graph lists what was not followed.
