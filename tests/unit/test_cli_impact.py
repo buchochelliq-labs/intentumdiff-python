@@ -57,6 +57,26 @@ def test_a_commit_is_compared_with_its_parent(repo: Path) -> None:
     assert json.loads(_impact(repo, "--format", "json").stdout)["edges"] == []
 
 
+def test_a_renamed_method_is_followed_through_a_loop(tmp_path: Path) -> None:
+    (tmp_path / "shop.py").write_text(
+        "class Item:\n    def cost(self):\n        return 1\n\n\n"
+        "def bill(items: list[Item]):\n    return sum(item.cost() for item in items)\n",
+        encoding="utf-8",
+    )
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "add", ".")
+    _git(tmp_path, "commit", "-qm", "before")
+    source = (tmp_path / "shop.py").read_text(encoding="utf-8")
+    (tmp_path / "shop.py").write_text(source.replace("def cost", "def price"), encoding="utf-8")
+
+    lines = [line.rstrip() for line in _impact(tmp_path).stdout.splitlines()]
+
+    assert lines[:2] == [
+        "Item.cost renamed to Item.price  shop.py",
+        "  shop.py:7  used in bill",
+    ]
+
+
 def test_an_unknown_ref_fails(repo: Path) -> None:
     done = _impact(repo, "--old", "nowhere")
 

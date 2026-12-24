@@ -2,16 +2,19 @@
 
 ## Unreleased
 
+- `CORE_REF` pins core `4772846a8300e863789147e8d901490214a11a4e` (the merge of core #389),
+  which brings in core #388 and #389: `intentumdiff impact` and `rust_core.impact_review` follow
+  methods, constructors and classes as well as functions, including methods called on loop variables.
 - New command `intentumdiff impact`: shows what else uses the functions a Git change deleted,
   renamed, moved or gave a different signature, including in files the change did not touch.
-  `--depth N` goes on to the users of those, and `--format json` prints the graph. Python and
-  top-level functions only; it lists what it did not follow.
+  `--depth N` goes on to the users of those, and `--format json` prints the graph. Python
+  only; it lists what it did not follow.
 - `CORE_REF` pins core `dd081b961ac43265ba6baad58391915a14bfda89` (the merge of core #387),
   which brings in core #386 and #387: the impact graph can go past direct users, and its edges name
   the function that is used in `used`, which was `changed`.
 - `rust_core.impact_review(repo_path, old_ref, new_ref, depth=1)` returns core's impact graph: what else
   uses the functions a Git change deleted, renamed, moved or gave a different signature,
-  including in files the change did not touch. Python, top-level functions and direct users only;
+  including in files the change did not touch. Python and direct users only;
   the graph lists what was not followed.
 - `CORE_REF` pins core `c858fa8cc5b1892c9d4f50f5436bf8eee56b9e42` (the merge of core #379),
   which brings in core #377 (`rename_check`) and #379 (the impact graph). #379 also fixes a hang
