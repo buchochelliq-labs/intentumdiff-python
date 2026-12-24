@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- The live server answers `rename_check` and the new `impact` operation. It listed `rename_check`
+  as supported and then refused it with `invalid_op`. Every request with a single answer now goes
+  to core's `live_handle_request`, so an operation core adds works here without a change.
+  `rust_core.live_handle_request` replaces `rust_core.live_handle_asset_diff`.
+- `CORE_REF` pins core `357dee953cec5c5cf54fe1bb110c6ff8349ab2a8` (the merge of core #390). In
+  Python files, a method is no longer compared with methods of the same name in other classes. A
+  five-line edit to `click` was reported as 69 changes, most of them false `Change signature` and
+  `Rename variable` reports; it is now 4.
 - `CORE_REF` pins core `4772846a8300e863789147e8d901490214a11a4e` (the merge of core #389),
   which brings in core #388 and #389: `intentumdiff impact` and `rust_core.impact_review` follow
   methods, constructors and classes as well as functions, including methods called on loop variables.
