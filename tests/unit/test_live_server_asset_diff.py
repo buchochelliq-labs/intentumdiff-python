@@ -219,7 +219,7 @@ class TestAssetDiffContract:
     """The op is served by BOTH live-servers from one core implementation.
 
     The Python server and the native binary (``crates/live-server``) call the same
-    ``live_handle_asset_diff``, so what they advertise and what they answer cannot drift apart —
+    ``live_handle_request``, so what they advertise and what they answer cannot drift apart —
     which matters because the extension prefers the native binary whenever one is bundled, and
     for a while that binary had no arm for this op at all.
     """
@@ -233,7 +233,7 @@ class TestAssetDiffContract:
         from intentumdiff import rust_core
 
         request = {"op": "asset_diff", "seq": 7, "path": "assets/card.png"}
-        expected = rust_core.live_handle_asset_diff(str(image_repo), "HEAD", request, 7)
+        expected = rust_core.live_handle_request(str(image_repo), "HEAD", request, 7)
         served = _asset_diff(image_repo, {"path": "assets/card.png"})
 
         # Same request, same engine, same content-addressed output -> identical answer.
