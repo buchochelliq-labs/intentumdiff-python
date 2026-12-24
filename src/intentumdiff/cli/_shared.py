@@ -300,22 +300,24 @@ def _record_diagnostics_db(
         )
 
 
-def _render_terminal(diff: SemanticDiff) -> None:
-    from intentumdiff.rust_core import render_cli_review
-
-    # Python owns host I/O and terminal settings; Rust owns all presentation layout.
-    rendered = render_cli_review(
-        diff,
-        width=max(16, min(300, _console.width)),
+def _terminal_settings() -> dict[str, Any]:
+    """Width and colour for core's renderers; Rust owns all presentation layout."""
+    return {
+        "width": max(16, min(300, _console.width)),
         # Direct writes bypass Rich's Win32 renderer on legacy consoles.
-        color=bool(
+        "color": bool(
             _console.is_terminal
             and _console.color_system
             and not _console.legacy_windows
             and "NO_COLOR" not in os.environ
         ),
-    )
-    _console.file.write(rendered)
+    }
+
+
+def _render_terminal(diff: SemanticDiff) -> None:
+    from intentumdiff.rust_core import render_cli_review
+
+    _console.file.write(render_cli_review(diff, **_terminal_settings()))
     _console.file.flush()
 
 
