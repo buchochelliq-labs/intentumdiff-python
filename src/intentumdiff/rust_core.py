@@ -599,6 +599,11 @@ def _required_engine_json(handler: str, *args: Any, result_type: type) -> Any:
         raise RuntimeError(f"Rust engine operation {handler} failed: {exc}") from exc
 
 
+def impact_review(repo_path: str, old_ref: str, new_ref: str) -> dict[str, Any]:
+    """Transport core's impact graph for a Git change: who uses what it deleted or re-signed."""
+    return _required_engine_json("impact_review", repo_path, old_ref, new_ref, result_type=dict)
+
+
 def render_cli_review(diff: SemanticDiff, *, width: int, color: bool) -> str:
     """Transport an authoritative DTO to Rust's rs-rich presentation renderer."""
     request = {"diff": diff.model_dump(mode="json"), "width": width, "color": color}
