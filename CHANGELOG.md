@@ -1,78 +1,62 @@
 # Changelog
 
-## Unreleased
+## v0.0.3b6 — pre-release (unreleased)
 
-- The live server answers `rename_check` and the new `impact` operation. It listed `rename_check`
-  as supported and then refused it with `invalid_op`. Every request with a single answer now goes
-  to core's `live_handle_request`, so an operation core adds works here without a change.
-  `rust_core.live_handle_request` replaces `rust_core.live_handle_asset_diff`.
-- `CORE_REF` pins core `357dee953cec5c5cf54fe1bb110c6ff8349ab2a8` (the merge of core #390). In
-  Python files, a method is no longer compared with methods of the same name in other classes. A
-  five-line edit to `click` was reported as 69 changes, most of them false `Change signature` and
+`CORE_REF` pins core `357dee953cec5c5cf54fe1bb110c6ff8349ab2a8` (core #369 to #390) and
+`REGISTRY_REF` pins registry `eb878efcf73e9659bd9dd57528bfc1d613acd57d` (registry #32).
+
+Fixed:
+
+- Python: a method is no longer compared with methods of the same name in other classes. 0.0.3b5
+  reported a five-line edit to `click` as 69 changes, most of them false `Change signature` and
   `Rename variable` reports; it is now 4.
-- `CORE_REF` pins core `4772846a8300e863789147e8d901490214a11a4e` (the merge of core #389),
-  which brings in core #388 and #389: `intentumdiff impact` and `rust_core.impact_review` follow
-  methods, constructors and classes as well as functions, including methods called on loop variables.
-- New command `intentumdiff impact`: shows what else uses the functions a Git change deleted,
-  renamed, moved or gave a different signature, including in files the change did not touch.
-  `--depth N` goes on to the users of those, and `--format json` prints the graph. Python
-  only; it lists what it did not follow.
-- `CORE_REF` pins core `dd081b961ac43265ba6baad58391915a14bfda89` (the merge of core #387),
-  which brings in core #386 and #387: the impact graph can go past direct users, and its edges name
-  the function that is used in `used`, which was `changed`.
-- `rust_core.impact_review(repo_path, old_ref, new_ref, depth=1)` returns core's impact graph: what else
-  uses the functions a Git change deleted, renamed, moved or gave a different signature,
-  including in files the change did not touch. Python and direct users only;
-  the graph lists what was not followed.
-- `CORE_REF` pins core `c858fa8cc5b1892c9d4f50f5436bf8eee56b9e42` (the merge of core #379),
-  which brings in core #377 (`rename_check`) and #379 (the impact graph). #379 also fixes a hang
-  when a commit review reads a very large number of files from Git.
-- `SemanticDiffer.parse()` scales its Wasm fuel budget with the size of the file, as a diff
-  already does. It used the flat default, so ordinary Python files of about 8 KB and up failed
-  with `FUEL_EXCEEDED`. A commit review and `intentumdiff index` parse through it, so those files
-  were left out of the cross-file index and moves between them could be missed.
-- `CORE_REF` pins core `159f072ad0a59b7f1bbec49a0ff46ca52746f4d9` (the merge of core #376).
-  `intentumdiff index --lsp` now asks the language server about function and type declarations,
-  not only parameters: the hover-target walk looked for node types no current parser emits.
-  Measured against real servers on the playground examples, answered targets go from 0 to 5
-  (Python, `pylsp`), 0 to 5 (Go, `gopls`) and 1 to 5 (Rust, `rust-analyzer`). Diffs do not run
-  enrichment, so diff output is unchanged.
-- `CORE_REF` pins core `e2e2c1a854d0769c3e1cb93f99ab008c67cb71b1` (the merge of core #375). `construct_kind` is right for two
-  cases it had wrong: an Elixir `def` is `function` (was `call`) and `defmodule` is `class`; an
-  SCSS `@include` is `call` (was `import`) and reads `Insert -> call('button-base')`. An SCSS
-  `@mixin` is kind `function`.
-- `CORE_REF` pins core `f99c1a1b6a8aa86e0590043a302a4728aa7042c0` (the merge of core #374),
-  which brings in core #371 to #374:
-  - Descriptions name the kind of thing that changed in place of the grammar's node type where
-    that is the plainer word: `Insert -> preproc_include('<stdbool.h>')` reads
-    `Insert -> import('<stdbool.h>')`, and `method_declaration('add')` reads `function('add')`.
-    **Anything that matches description text on a node type name must follow the new wording**;
-    `node_type` on the nodes is unchanged.
-  - A change's own old and new node carry the `construct_kind` fact (the field was declared in
-    the previous entry).
-  - A T-SQL select-list edit is reported by column (core #371).
-- `NodeFacts` declares `construct_kind`: the canonical kind of a changed node (`"call"`,
-  `"assignment"`, `"parameter"`, `"literal"`, ...), which core will emit on each change's own
-  old and new node (core #373). It is `None` with the core pinned today; the field is declared
-  first because `NodeFacts` rejects unknown keys.
 - A formatting-only Python file no longer fails the whole live-server workspace review
   (`{"op": "review"}`) with `native_review_uncertified: working tree: Rust batch did not
   complete every file`. That broke the VS Code extension's review of any workspace holding
   one. The file is now reviewed as style-only (`generic.style_only_shortcut.source_equivalence`),
   as `intentumdiff git` already reported it, and every other changed file is reviewed with it.
-  `CORE_REF` pins core `2a05191cdf767cb0acde5f8775e3b1d395118006` (the merge of core #370).
-- Core #369 is pinned and the reviewed registry is
-  `eb878efcf73e9659bd9dd57528bfc1d613acd57d` (registry #32), which re-pins Groovy
-  (groovy-parser#11). In Groovy:
+- `SemanticDiffer.parse()` scales its Wasm fuel budget with the size of the file, as a diff
+  already does. It used the flat default, so ordinary Python files of about 8 KB and up failed
+  with `FUEL_EXCEEDED`. A commit review and `intentumdiff index` parse through it, so those files
+  were left out of the cross-file index and moves between them could be missed.
+- A commit review no longer hangs when it reads a very large number of files from Git.
+- `intentumdiff index --lsp` asks the language server about function and type declarations, not
+  only parameters: the hover-target walk looked for node types no current parser emits.
+  Measured against real servers on the playground examples, answered targets go from 0 to 5
+  (Python, `pylsp`), 0 to 5 (Go, `gopls`) and 1 to 5 (Rust, `rust-analyzer`). Diffs do not run
+  enrichment, so diff output is unchanged.
+- Groovy:
   - typing a `def` method is one signature update
-    (`Update signature method_declaration('greet'): 'def greet(name)' -> 'String greet(String name)'`)
+    (`Update signature function('greet'): 'def greet(name)' -> 'String greet(String name)'`)
     instead of a deleted method plus an inserted one;
   - a type given to a `def` local or field is named
     (`Add type annotation 'int' to local_variable_declaration('int count = 1')`), not a bare insert;
-  - every method is a `method_declaration`; a `def` method was a `function_definition`;
-  - moving a typed method next to a `def` one is a move. The grammar parsed the typed method
-    differently depending on where it sat, so the move read as a deleted method plus an inserted
-    one. The `swap_siblings` matrix cell was an expected failure and now passes.
+  - every method node is a `method_declaration`; a `def` method was a `function_definition`;
+  - moving a typed method next to a `def` one is a move, not a deleted method plus an inserted one.
+- A T-SQL select-list edit is reported by column.
+
+New:
+
+- `intentumdiff impact` shows what else uses the functions, methods and classes a Git change
+  deleted, renamed, moved or gave a different signature, including in files the change did not
+  touch. `--depth N` goes on to the users of those, and `--format json` prints the graph. Python
+  only; it lists what it did not follow.
+- `rust_core.impact_review(repo_path, old_ref, new_ref, depth=1)` returns the same graph.
+- The live server answers two more operations: `impact`, and `rename_check`, which says which
+  places that still use a renamed symbol's old name need a look. Every request with a single
+  answer goes to core's `live_handle_request`, so an operation core adds works here without a
+  change.
+- A change's own old and new node carry the `construct_kind` fact: the canonical kind of the
+  changed node (`"call"`, `"assignment"`, `"parameter"`, `"literal"`, ...).
+
+Changed:
+
+- Descriptions name the kind of thing that changed in place of the grammar's node type where
+  that is the plainer word: `Insert -> preproc_include('<stdbool.h>')` reads
+  `Insert -> import('<stdbool.h>')`, and `method_declaration('add')` reads `function('add')`.
+  **Anything that matches description text on a node type name must follow the new wording**;
+  `node_type` on the nodes is unchanged.
+- `rust_core.live_handle_request` replaces `rust_core.live_handle_asset_diff`.
 
 ## v0.0.3b5 — pre-release (2026-12-21)
 
