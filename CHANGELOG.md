@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `SemanticDiffer.parse()` scales its Wasm fuel budget with the size of the file, as a diff
+  already does. It used the flat default, so ordinary Python files of about 8 KB and up failed
+  with `FUEL_EXCEEDED`. A commit review and `intentumdiff index` parse through it, so those files
+  were left out of the cross-file index and moves between them could be missed.
 - `CORE_REF` pins core `159f072ad0a59b7f1bbec49a0ff46ca52746f4d9` (the merge of core #376).
   `intentumdiff index --lsp` now asks the language server about function and type declarations,
   not only parameters: the hover-target walk looked for node types no current parser emits.
