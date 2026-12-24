@@ -1156,11 +1156,6 @@ class LiveServer:
         if op == "asset_diff":
             send_fn(self._asset_diff_request(request, seq))
             return True
-        if op == "rename_check":
-            from intentumdiff import rust_core
-
-            send_fn(rust_core.live_handle_rename_check(request, seq))
-            return True
         # `invalid_op`, not `unknown_op`: the native server has always answered an unrouted op
         # with that code, and it is the spelling the extension lists as non-retryable — so the
         # python server's own spelling made the extension auto-retry a request that can never

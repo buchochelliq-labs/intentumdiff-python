@@ -26,7 +26,6 @@ intentumdiff git                      # every changed file vs HEAD (current repo
 intentumdiff git --repo ../other      # the same for another repository
 intentumdiff git src/app.py           # one file; `git REPO FILE` names the repository too
 intentumdiff git --old HEAD~1 --new HEAD   # semantic diff of a commit range
-intentumdiff impact                   # who uses the functions this change broke (Python)
 intentumdiff file old.py new.py       # two files
 intentumdiff string "$OLD" "$NEW" --filename x.py
 intentumdiff review                   # working-tree review
@@ -36,17 +35,6 @@ intentumdiff serve                    # local HTTP playground ([serve] extra)
 ```
 
 `--json` on diff commands emits the full `SemanticDiff` for tooling.
-
-### Following a change to what it affects
-
-`intentumdiff impact` lists the code that uses functions a Git change deleted, renamed, moved or
-gave a different signature, including files the change did not touch. Imports that will fail come
-first. It takes `--repo`, `--old`, `--new`, `--staged` and `--unpushed` as `intentumdiff git` does,
-and `--format json` for the graph.
-
-It covers Python, top-level functions and direct users. Changed methods, removed classes and changed
-files in other languages are listed as not followed. Names built at run time (`getattr`) are not
-seen, so an empty answer does not prove that nothing breaks.
 
 ## Configuration
 
