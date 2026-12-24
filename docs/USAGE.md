@@ -39,15 +39,16 @@ intentumdiff serve                    # local HTTP playground ([serve] extra)
 
 ### Following a change to what it affects
 
-`intentumdiff impact` lists the code that uses functions a Git change deleted, renamed, moved or
-gave a different signature, including files the change did not touch. Imports that will fail come
-first. `--depth 2` adds the users of those functions, and so on; those are reached by the change but
+`intentumdiff impact` lists the code that uses functions, methods and classes a Git change deleted,
+renamed, moved or gave a different signature, including files the change did not touch. Imports that will fail come
+first. `--depth 2` adds the users of those, and so on; those are reached by the change but
 need not be broken. It takes `--repo`, `--old`, `--new`, `--staged` and `--unpushed` as
 `intentumdiff git` does, and `--format json` for the graph.
 
-It covers Python and top-level functions. Changed methods, removed classes and changed files in
-other languages are listed as not followed. Names built at run time (`getattr`) are not seen, so an
-empty answer does not prove that nothing breaks.
+It covers Python. A method call is followed when the class is known: from `self`, a type annotation,
+`x = Class(...)`, or a loop over an annotated list. Changed special methods (`__eq__`) and files in
+other languages are listed as not followed. Calls on objects of unknown type and names built at run
+time (`getattr`) are not seen, so an empty answer does not prove that nothing breaks.
 
 ## Configuration
 

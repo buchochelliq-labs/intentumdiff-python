@@ -169,10 +169,10 @@ def _build_parser() -> argparse.ArgumentParser:
     # ── impact ─────────────────────────────────────────────────────────────
     impact_p = sub.add_parser(
         "impact",
-        help="Show what else uses the functions a git change deleted, renamed or re-signed.",
+        help="Show what else uses the code a git change deleted, renamed or re-signed.",
         description=(
             "Follow a git change to the code it affects, including files it did not touch. "
-            "Covers Python and top-level functions."
+            "Covers Python functions, methods and classes."
         ),
     )
     impact_p.add_argument("--repo", default=".", metavar="REPO", help="Repository (default: .).")
