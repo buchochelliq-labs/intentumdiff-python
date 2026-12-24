@@ -54,6 +54,7 @@ from intentumdiff.cli._commands import (  # noqa: F401
     _cmd_file,
     _cmd_gist_diff,
     _cmd_git,
+    _cmd_impact,
     _cmd_github_pr,
     _cmd_guardrails_check,
     _cmd_index,
@@ -164,6 +165,28 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     git_p.set_defaults(func=_cmd_git)
+
+    # ── impact ─────────────────────────────────────────────────────────────
+    impact_p = sub.add_parser(
+        "impact",
+        help="Show what else uses the functions a git change deleted, renamed or re-signed.",
+        description=(
+            "Follow a git change to the code it affects, including files it did not touch. "
+            "Covers Python, top-level functions and direct users."
+        ),
+    )
+    impact_p.add_argument("--repo", default=".", metavar="REPO", help="Repository (default: .).")
+    impact_p.add_argument("--old", default=None, metavar="REF", help=(
+        "Old git ref. Defaults to HEAD, or to HEAD~1 when --new is a commit."))
+    impact_scope = impact_p.add_mutually_exclusive_group()
+    impact_scope.add_argument("--new", default="", metavar="REF", help=(
+        "New git ref (default: the working tree)."))
+    impact_scope.add_argument("--staged", action="store_true", help="Use the git index.")
+    impact_scope.add_argument("--unpushed", action="store_true", help=(
+        "Compare the remote tracking branch with HEAD."))
+    impact_p.add_argument("--format", choices=("terminal", "json"), default="terminal", help=(
+        "Text for people, or the graph as JSON (default: terminal)."))
+    impact_p.set_defaults(func=_cmd_impact)
 
     # ── assets ─────────────────────────────────────────────────────────────
     assets_p = sub.add_parser(
@@ -984,6 +1007,7 @@ if _CLICK_RUNTIME_AVAILABLE:
     for _name, _help in [
         ("shell", "Start the interactive IntentumDiff command shell."),
         ("git", "Diff files or commits in a git repository."),
+        ("impact", "Show what else uses the functions a git change broke."),
         ("assets", "Perceptual diffs for non-text assets."),
         ("file", "Diff two local files."),
         # Registered here as well as aliased on the argparse parser: this Click group is what

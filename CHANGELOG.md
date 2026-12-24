@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- New command `intentumdiff impact`: shows what else uses the functions a Git change deleted,
+  renamed, moved or gave a different signature, including in files the change did not touch.
+  It covers Python, top-level functions and direct users, and lists what it did not follow.
+  `--format json` prints the graph itself.
+- The live server answers `rename_check`, so an editor can ask which places a rename missed.
+- `CORE_REF` pins core `c858fa8cc5b1892c9d4f50f5436bf8eee56b9e42` (the merge of core #379),
+  which brings in core #377 (`rename_check`) and #379 (the impact graph). #379 also fixes a hang
+  when a commit review reads a very large number of files from Git.
 - `SemanticDiffer.parse()` scales its Wasm fuel budget with the size of the file, as a diff
   already does. It used the flat default, so ordinary Python files of about 8 KB and up failed
   with `FUEL_EXCEEDED`. A commit review and `intentumdiff index` parse through it, so those files

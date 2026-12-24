@@ -599,6 +599,17 @@ def _required_engine_json(handler: str, *args: Any, result_type: type) -> Any:
         raise RuntimeError(f"Rust engine operation {handler} failed: {exc}") from exc
 
 
+def impact_review(repo_path: str, old_ref: str, new_ref: str) -> dict[str, Any]:
+    """Transport core's impact graph for a Git change: who uses what it deleted or re-signed."""
+    return _required_engine_json("impact_review", repo_path, old_ref, new_ref, result_type=dict)
+
+
+def render_cli_impact(graph: dict[str, Any], *, width: int, color: bool) -> str:
+    """Transport core's terminal text for an :func:`impact_review` graph."""
+    request = json.dumps({"graph": graph, "width": width, "color": color})
+    return _required_engine_json("render_cli_impact", request, result_type=str)
+
+
 def render_cli_review(diff: SemanticDiff, *, width: int, color: bool) -> str:
     """Transport an authoritative DTO to Rust's rs-rich presentation renderer."""
     request = {"diff": diff.model_dump(mode="json"), "width": width, "color": color}
@@ -1191,6 +1202,16 @@ def live_handle_asset_diff(
     return json.loads(
         _load_backend().live_handle_asset_diff_json(
             repo_path, default_ref, json.dumps(request, separators=(",", ":")), int(seq)
+        )
+    )
+
+
+def live_handle_rename_check(request: dict[str, Any], seq: int) -> dict[str, Any]:
+    """The whole protocol response for op ``rename_check``: which leftover uses of a renamed
+    symbol belong to a different symbol. The editor supplies the facts; the core decides."""
+    return json.loads(
+        _load_backend().live_handle_rename_check_json(
+            json.dumps(request, separators=(",", ":")), int(seq)
         )
     )
 
