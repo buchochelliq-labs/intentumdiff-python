@@ -2,10 +2,20 @@
 
 ## Unreleased
 
+`CORE_REF` pins core `935e1eccb39388e99cabc3444a20e0016201573e` (core #391 to #395) and
+`REGISTRY_REF` pins registry `1899ea4900791f8022f09fc9a6a7b31dcd89684a` (registry #35).
+
 - A changed file with a syntax error no longer stops the whole live-server review
   (`{"op": "review"}`). The other files are reviewed as usual. The broken one is served as a text
   comparison with `metadata.review_status = "not_reviewed"`, is named in the review's
-  `parse_errors`, and is left out of the cross-file analysis. Needs the core that sets that mark.
+  `parse_errors`, and is left out of the cross-file analysis.
+- SQL: changing only the letter case of keywords, or adding a comment, is no longer reported.
+  Changes made only of keywords now are: removing `NOT NULL`, `PRIMARY KEY` or `DISTINCT`, and
+  `UNION ALL` to `UNION`, were called style-only. A renamed table alias is one change.
+- T-SQL: a clause is found anywhere on a line, and the letter case of keywords is ignored.
+- TOML and YAML: a file that could not be read in full is reported as a parse error, instead of
+  being compared from the part that was read.
+- `Gemfile` and `Rakefile` are read as Ruby.
 - The first edit to a C or C++ header, or a `.cc`, `.gradle`, `.csproj`, `.svg`, `.tfvars` or
   similar file, no longer takes about 11 seconds in the native engine. The packaged list did not
   name these 55 file types, so every parser was loaded to find the right one. The Python engine now
