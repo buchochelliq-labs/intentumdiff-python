@@ -49,7 +49,7 @@ for change in diff.changes:
 ```
 
 ```text
-ChangeType.ADDITION Insert -> if_statement('if_statement')
+ChangeType.ADDITION Insert -> conditional('if not name: return None')
 ```
 
 A line diff reports three added lines. IntentumDiff reports that a **guard clause** was
@@ -58,22 +58,35 @@ introduced — the thing a reviewer needs to know.
 ## Command line
 
 ```bash
-intentumdiff --help          # or: python -m intentumdiff --help
-intentumdiff file old.py new.py
-intentumdiff git --help      # diff against a ref in a git repository
+intentumdiff git                     # everything you have changed
+intentumdiff git src/app.py          # one file
+intentumdiff file old.py new.py      # two files
+intentumdiff impact                  # what else uses the functions you broke
+intentumdiff --help                  # or: python -m intentumdiff --help
 ```
 
-## See the CLI
+### Review a change
 
-This real installed-wheel recording changes the assigned value from `1` to `2`.
-Rust reports one modification; the main diff panel and table use **rs-rich**.
+A rename, a changed signature and three behavior edits, told apart:
 
-[![Installed 0.0.2b1 candidate showing one integer-value modification](https://raw.githubusercontent.com/buchochelliq-labs/intentumdiff-docs/1c082d29f58a616136290db7003baec96aa3c200/docs/assets/cli/current/meaningful.png)](https://github.com/buchochelliq-labs/intentumdiff-docs/blob/1c082d29f58a616136290db7003baec96aa3c200/docs/assets/cli/current/meaningful.mp4)
+![intentumdiff git shop/pricing.py: two refactorings and three modifications, each described](https://raw.githubusercontent.com/buchochelliq-labs/intentumdiff-python/HEAD/docs/media/cli-review.gif)
 
-[Watch the CLI examples and read their exact provenance](https://github.com/buchochelliq-labs/intentumdiff-docs/blob/1c082d29f58a616136290db7003baec96aa3c200/docs/cli-demos/index.md).
-The recordings use the verified Python #98 Linux wheel (an earlier 0.0.2b1 candidate) and
-**rs-rich-record**; they predate 0.0.3b1.
-Standalone guardrail reports and errors still use the existing presentation paths.
+### See what it broke
+
+`intentumdiff impact` lists the code that uses functions, methods and classes a change deleted,
+renamed, moved or gave a different signature, including files the change did not touch. It covers
+Python.
+
+![intentumdiff impact: an import that will fail and three more places to check](https://raw.githubusercontent.com/buchochelliq-labs/intentumdiff-python/HEAD/docs/media/cli-impact.png)
+
+### Protect settings
+
+Mark a setting as protected in `intentumdiff.yaml`, and a change to it is reported first. See
+[docs/GUARDRAILS.md](https://github.com/buchochelliq-labs/intentumdiff-python/blob/HEAD/docs/GUARDRAILS.md).
+
+![A protected database host changed, reported as immutable](https://raw.githubusercontent.com/buchochelliq-labs/intentumdiff-python/HEAD/docs/media/cli-guardrail.png)
+
+These are recordings of the released 0.0.3b6, not drawings.
 
 ## Complete, equivalent and incomplete reviews
 
