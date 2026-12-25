@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- A changed file with a syntax error no longer stops the whole live-server review
+  (`{"op": "review"}`). The other files are reviewed as usual. The broken one is served as a text
+  comparison with `metadata.review_status = "not_reviewed"`, is named in the review's
+  `parse_errors`, and is left out of the cross-file analysis. Needs the core that sets that mark.
 - The first edit to a C or C++ header, or a `.cc`, `.gradle`, `.csproj`, `.svg`, `.tfvars` or
   similar file, no longer takes about 11 seconds in the native engine. The packaged list did not
   name these 55 file types, so every parser was loaded to find the right one. The Python engine now
