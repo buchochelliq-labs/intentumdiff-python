@@ -48,7 +48,7 @@ from intentumdiff.plugins.adapter import (
     RendererAdapter,
 )
 from intentumdiff.plugins.exceptions import PluginFuelExhausted, PluginNotFoundError, PluginLoadError, PluginSandboxViolation, PluginSecurityError
-from intentumdiff.plugins.language_metadata import fallback_language_info
+from intentumdiff.plugins.language_metadata import fallback_language_info, names_complete
 from intentumdiff.plugins.loader import load_plugin
 
 logger = logging.getLogger(__name__)
@@ -517,6 +517,7 @@ class PluginRegistry:
                 "languages": list(entry.language_guesses),
                 "filenames": [info.default_filename for info in metadata],
                 "extensions": [extension for info in metadata for extension in info.language_file_extensions],
+                "names_complete": entry.trusted and names_complete(entry.entry_names),
                 "priority": 0,  # Discovery metadata has no declared priority; ignore cache warmth.
             })
         return descriptors
@@ -897,7 +898,6 @@ def _fallback_info_for_catalog(
         author=entry.author,
         plugin_version=entry.package_version,
     )
-
 
 
 def _discover_parser_catalog(

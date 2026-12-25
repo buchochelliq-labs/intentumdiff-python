@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The first edit to a C or C++ header, or a `.cc`, `.gradle`, `.csproj`, `.svg`, `.tfvars` or
+  similar file, no longer takes about 11 seconds in the native engine. The packaged list did not
+  name these 55 file types, so every parser was loaded to find the right one. The Python engine now
+  reads the same list instead of a second, shorter one.
+
 ## v0.0.3b6 — pre-release (2026-12-25)
 
 `CORE_REF` pins core `357dee953cec5c5cf54fe1bb110c6ff8349ab2a8` (core #369 to #390) and
