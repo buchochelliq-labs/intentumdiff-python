@@ -48,7 +48,7 @@ from intentumdiff.plugins.adapter import (
     RendererAdapter,
 )
 from intentumdiff.plugins.exceptions import PluginFuelExhausted, PluginNotFoundError, PluginLoadError, PluginSandboxViolation, PluginSecurityError
-from intentumdiff.plugins.language_metadata import fallback_language_info, names_complete
+from intentumdiff.plugins.language_metadata import fallback_language_info
 from intentumdiff.plugins.loader import load_plugin
 
 logger = logging.getLogger(__name__)
@@ -517,7 +517,6 @@ class PluginRegistry:
                 "languages": list(entry.language_guesses),
                 "filenames": [info.default_filename for info in metadata],
                 "extensions": [extension for info in metadata for extension in info.language_file_extensions],
-                "names_complete": entry.trusted and names_complete(entry.entry_names),
                 "priority": 0,  # Discovery metadata has no declared priority; ignore cache warmth.
             })
         return descriptors
@@ -615,7 +614,7 @@ class PluginRegistry:
         while True:
             with _record_phase(phase_recorder, "parser_candidate_shortlist"):
                 action = _required_engine_json("filename_selection_next", json.dumps({
-                    "request": request, "events": events,
+                    "request": request, "events": events, "wasm_dir": str(builtin_wasm_dir()),
                 }), result_type=dict)
             kind = action["kind"]
             if kind == "load":

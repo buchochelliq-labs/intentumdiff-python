@@ -149,11 +149,6 @@ def _manifest_parsers() -> dict[str, dict]:
     return json.loads(manifest.read_text(encoding="utf-8"))["parsers"]
 
 
-def names_complete(languages: list[str]) -> bool:
-    """Whether the packaged list vouches that a parser claims no file it does not name."""
-    return all(_manifest_parsers().get(name, {}).get("names_complete") for name in languages)
-
-
 _DISPLAY_NAMES: dict[str, tuple[str, str]] = {
     "adf": ("Azure Data Factory", "ADF"),
     "asm": ("Assembly", "ASM"),

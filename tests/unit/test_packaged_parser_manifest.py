@@ -106,8 +106,8 @@ def test_a_name_no_bundled_parser_lists_is_claimed_by_none():
     assert len(names) > 150
     registry = SemanticDiffer()._registry
     entries = registry._catalog(None)
-    vouched = [entry for entry, descriptor in zip(entries, registry._catalog_descriptors(entries))
-               if descriptor['names_complete']]
+    vouched = [entry for entry in entries
+               if all(manifest['parsers'][name].get('names_complete') for name in entry.entry_names)]
     assert len(vouched) > 60
     claimed = [
         (name, entry.plugin_id)
