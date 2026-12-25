@@ -29,7 +29,6 @@ intentumdiff git --old HEAD~1 --new HEAD   # semantic diff of a commit range
 intentumdiff impact                   # who uses the functions this change broke (Python)
 intentumdiff file old.py new.py       # two files
 intentumdiff string "$OLD" "$NEW" --filename x.py
-intentumdiff review                   # working-tree review
 intentumdiff cache stats              # cache admin
 intentumdiff plugins list             # discovered parsers
 intentumdiff serve                    # local HTTP playground ([serve] extra)
@@ -37,7 +36,11 @@ intentumdiff serve                    # local HTTP playground ([serve] extra)
 
 `--json` on diff commands emits the full `SemanticDiff` for tooling.
 
+![A review of one file: two refactorings and three modifications](media/cli-review.png)
+
 ### Following a change to what it affects
+
+![intentumdiff impact: an import that will fail and three more places to check](media/cli-impact.png)
 
 `intentumdiff impact` lists the code that uses functions, methods and classes a Git change deleted,
 renamed, moved or gave a different signature, including files the change did not touch. Imports that will fail come
