@@ -1,6 +1,64 @@
 # Changelog
 
-## v0.0.3b5 — pre-release (unreleased)
+## v0.0.3b6 — pre-release (unreleased)
+
+`CORE_REF` pins core `357dee953cec5c5cf54fe1bb110c6ff8349ab2a8` (core #369 to #390) and
+`REGISTRY_REF` pins registry `eb878efcf73e9659bd9dd57528bfc1d613acd57d` (registry #32).
+
+Fixed:
+
+- Python: a method is no longer compared with methods of the same name in other classes. 0.0.3b5
+  reported a five-line edit to `click` as 69 changes, most of them false `Change signature` and
+  `Rename variable` reports; it is now 4.
+- A formatting-only Python file no longer fails the whole live-server workspace review
+  (`{"op": "review"}`) with `native_review_uncertified: working tree: Rust batch did not
+  complete every file`. That broke the VS Code extension's review of any workspace holding
+  one. The file is now reviewed as style-only (`generic.style_only_shortcut.source_equivalence`),
+  as `intentumdiff git` already reported it, and every other changed file is reviewed with it.
+- `SemanticDiffer.parse()` scales its Wasm fuel budget with the size of the file, as a diff
+  already does. It used the flat default, so ordinary Python files of about 8 KB and up failed
+  with `FUEL_EXCEEDED`. A commit review and `intentumdiff index` parse through it, so those files
+  were left out of the cross-file index and moves between them could be missed.
+- A commit review no longer hangs when it reads a very large number of files from Git.
+- `intentumdiff index --lsp` asks the language server about function and type declarations, not
+  only parameters: the hover-target walk looked for node types no current parser emits.
+  Measured against real servers on the playground examples, answered targets go from 0 to 5
+  (Python, `pylsp`), 0 to 5 (Go, `gopls`) and 1 to 5 (Rust, `rust-analyzer`). Diffs do not run
+  enrichment, so diff output is unchanged.
+- Groovy:
+  - typing a `def` method is one signature update
+    (`Update signature function('greet'): 'def greet(name)' -> 'String greet(String name)'`)
+    instead of a deleted method plus an inserted one;
+  - a type given to a `def` local or field is named
+    (`Add type annotation 'int' to local_variable_declaration('int count = 1')`), not a bare insert;
+  - every method node is a `method_declaration`; a `def` method was a `function_definition`;
+  - moving a typed method next to a `def` one is a move, not a deleted method plus an inserted one.
+- A T-SQL select-list edit is reported by column.
+
+New:
+
+- `intentumdiff impact` shows what else uses the functions, methods and classes a Git change
+  deleted, renamed, moved or gave a different signature, including in files the change did not
+  touch. `--depth N` goes on to the users of those, and `--format json` prints the graph. Python
+  only; it lists what it did not follow.
+- `rust_core.impact_review(repo_path, old_ref, new_ref, depth=1)` returns the same graph.
+- The live server answers two more operations: `impact`, and `rename_check`, which says which
+  places that still use a renamed symbol's old name need a look. Every request with a single
+  answer goes to core's `live_handle_request`, so an operation core adds works here without a
+  change.
+- A change's own old and new node carry the `construct_kind` fact: the canonical kind of the
+  changed node (`"call"`, `"assignment"`, `"parameter"`, `"literal"`, ...).
+
+Changed:
+
+- Descriptions name the kind of thing that changed in place of the grammar's node type where
+  that is the plainer word: `Insert -> preproc_include('<stdbool.h>')` reads
+  `Insert -> import('<stdbool.h>')`, and `method_declaration('add')` reads `function('add')`.
+  **Anything that matches description text on a node type name must follow the new wording**;
+  `node_type` on the nodes is unchanged.
+- `rust_core.live_handle_request` replaces `rust_core.live_handle_asset_diff`.
+
+## v0.0.3b5 — pre-release (2026-12-21)
 
 - `.mfl` files (Metaforge Modelling Language) are reviewed with the bundled MetaForge parser
   instead of as plain text. `mfl` is the 75th shipped language: it has a parser entry point, a

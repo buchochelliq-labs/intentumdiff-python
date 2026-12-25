@@ -525,7 +525,8 @@ class SemanticDiffer:
             tree and *language* is the detected language identifier.
         """
         parser, language = self._registry.detect_parser(filename, content, language_hint)
-        adaptive_fuel = self._config.plugin_fuel
+        # Core's content-scaled policy, as for a diff: the flat budget runs out on ordinary files.
+        adaptive_fuel = fuel_budget(self._config.plugin_fuel, len(content.encode("utf-8")))
 
         input_ = self._parse(content, parser, language, filename)
 

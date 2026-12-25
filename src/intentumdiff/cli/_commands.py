@@ -33,6 +33,7 @@ except ModuleNotFoundError:  # pragma: no cover - exercised only in minimal dev 
     _CLICK_RUNTIME_AVAILABLE = False
     click = None  # type: ignore[assignment]
 
+from rich.markup import escape
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
@@ -69,6 +70,7 @@ from intentumdiff.cli._shared import (  # noqa: F401
     _render_many_with_profile,
     _render_with_profile,
     _resolve_repo_root,
+    _terminal_settings,
     _warn_if_unlimited_fuel,
     _write_output,
 )
@@ -116,8 +118,30 @@ def _git_file_rule_title(diff: SemanticDiff) -> Text:
     return Text(f"{name} [{label}]" if label else name)
 
 
+def _cmd_impact(args: argparse.Namespace) -> None:
+    """Print what else uses the functions a Git change deleted, renamed or re-signed."""
+    from intentumdiff.rust_core import impact_review, render_cli_impact
+    from intentumdiff.sources.git_source import _REF_STAGED, _REF_UNPUSHED
+
+    new_ref = _REF_STAGED if args.staged else _REF_UNPUSHED if args.unpushed else args.new
+    scoped = new_ref in ("", _REF_STAGED, _REF_UNPUSHED)
+    old_ref = args.old if args.old is not None else ("HEAD" if scoped else "HEAD~1")
+    try:
+        graph = impact_review(args.repo, old_ref, new_ref, args.depth)
+        text = (
+            json.dumps(graph, indent=2) + "\n"
+            if args.format == "json"
+            else render_cli_impact(graph, **_terminal_settings())
+        )
+    except (RuntimeError, ValueError) as exc:
+        _err.print(f"[red]Impact analysis failed:[/red] {escape(str(exc))}")
+        sys.exit(1)
+    _console.file.write(text)
+    _console.file.flush()
+
+
 def _cmd_git(args: argparse.Namespace) -> None:
-    from intentumdiff.sources.git_source import StagedSource, _REF_STAGED, _REF_UNPUSHED
+    from intentumdiff.sources.git_source import _REF_STAGED, _REF_UNPUSHED, StagedSource
     from intentumdiff.vcs.git_cli import NotAGitRepositoryError
 
     if getattr(args, "repo_option", None) is not None and args.repo != ".":

@@ -185,6 +185,12 @@ Proof: no reference from `src`; tests that only exercised these are removed or r
   `cli/_commands.py` (2244 → 2247) line budgets: the report flow is a binding obligation of
   core's DTO (`docs/C_ABI.md`) and the CLI has no core op to delegate the prompt to.
   Proof: `tests/unit/test_review_completeness.py`.
+- `intentumdiff impact` was added to this CLI by decision of the maintainer (2026-12-24), since
+  most users install this package and core's native CLI has the same command. It parses options and
+  passes them on: core's `impact_review` does the analysis and `render_cli_impact` the text. This
+  raised the line budgets of `cli/__init__.py` (258 → 260), `cli/_commands.py` (2247 → 2271),
+  `cli/_parser.py` (1056 → 1082) and `cli/_shared.py` (679 → 681), 54 lines in all.
+  Proof: `tests/unit/test_cli_impact.py`.
 - Still open: the core finalize `tree_too_large` decline is answered by a Python-requested
   `source_fallback_diff` (S3), and the certified-batch decline reroute (S4).
 

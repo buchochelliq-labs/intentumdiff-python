@@ -54,7 +54,9 @@ diff = SemanticDiffer().diff_strings("x = 1\\n", "x = 1\\n" + {src!r}, "m.py")
 out = []
 def walk(node):
     if node.facts is not None:
-        out.append({{"type": node.node_type, "trace": node.facts.facts_trace}})
+        answered = set(node.facts.model_dump(exclude_none=True)) - {{"facts_trace"}}
+        out.append({{"type": node.node_type, "trace": node.facts.facts_trace,
+                    "kind_only": answered <= {{"construct_kind"}}}})
     for child in node.children:
         walk(child)
 for change in diff.changes:
@@ -65,7 +67,7 @@ print("PROVENANCE" + json.dumps(out))
 '''
 
 
-def _traces() -> list[dict[str, str | None]]:
+def _traces() -> list[dict[str, str | bool | None]]:
     """Run a diff in a subprocess with tracing on.
 
     A subprocess because the flag is read once and cached for the process lifetime — setting
@@ -113,7 +115,12 @@ def test_the_normalised_pass_reaches_every_entity_that_has_facts() -> None:
     traces = _traces()
     assert traces, "no node carried facts; the fixture or the pipeline is broken"
 
-    unreached = [t for t in traces if not (t["trace"] or "").count("enrich(")]
+    # A bag holding only `construct_kind` is out of scope: that fact names the kind of a
+    # changed node (core #373) and is written after the derivation passes, to nodes they never
+    # describe - an import, a call. The gate is about entities the derivation passes describe.
+    described = [t for t in traces if not t["kind_only"]]
+    assert described, "no node carried derived facts; the fixture or the pipeline is broken"
+    unreached = [t for t in described if not (t["trace"] or "").count("enrich(")]
     assert not unreached, (
         "the normalised fact pass did not reach these nodes:\n  "
         + "\n  ".join(f"{t['type']}: trace={t['trace']!r}" for t in unreached)
