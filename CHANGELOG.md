@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.0.3b6 — pre-release (unreleased)
+## v0.0.3b6 — pre-release (2026-12-25)
 
 `CORE_REF` pins core `357dee953cec5c5cf54fe1bb110c6ff8349ab2a8` (core #369 to #390) and
 `REGISTRY_REF` pins registry `eb878efcf73e9659bd9dd57528bfc1d613acd57d` (registry #32).
