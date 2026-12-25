@@ -1211,15 +1211,16 @@ class LiveServer:
                 commit_diff = self._compute_review(
                     review_config, commit_differ, old_ref, new_ref
                 )
-            # Streamed file events are provisional. Rust's completeness flags
-            # must be checked before publishing an ok:true whole-commit result.
+            # Streamed file events are provisional. A file core marked with a `review_status`
+            # (its syntax could not be read) is served beside the others; any other
+            # incomplete file or parse error declines the whole review.
+            incomplete = [i for i in commit_diff.file_diffs if i.is_fallback or i.parse_errors]
             incomplete_files = [
                 f"{item.new_filename or item.old_filename}: "
                 f"{'; '.join(item.parse_errors) or 'source fallback'}"
-                for item in commit_diff.file_diffs
-                if item.is_fallback or item.parse_errors
+                for item in incomplete if not item.metadata.get("review_status")
             ]
-            if commit_diff.parse_errors or incomplete_files:
+            if incomplete_files or len(commit_diff.parse_errors) > len(incomplete):
                 raise _RustLiveDecline(
                     "native_parse_incomplete",
                     "Incomplete commit review: "

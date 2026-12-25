@@ -300,6 +300,46 @@ def test_incomplete_commit_dto_fails_closed_in_both_review_transports(tmp_path, 
 
 
 @pytest.mark.parametrize("stream", [False, True])
+@pytest.mark.parametrize("extra_error", [False, True])
+def test_file_core_marked_as_not_reviewed_does_not_stop_the_review(tmp_path, stream, extra_error):
+    """The other files are served beside it; an error core did not mark still declines."""
+    from intentumdiff.core.models import CommitDiff
+
+    server, _ = _server(tmp_path)
+    broken = SemanticDiff(
+        old_filename="broken.js", new_filename="broken.js", language="javascript",
+        is_fallback=True, parse_errors=["Syntax error"],
+        metadata={"engine_owner": "rust", "review_status": "not_reviewed"},
+    )
+    good = SemanticDiff(old_filename="good.js", new_filename="good.js", language="javascript",
+                        metadata={"engine_owner": "rust"})
+    errors = ["broken.js: Syntax error"] + (["other.js: no parser available"] if extra_error else [])
+    review = CommitDiff(old_ref="HEAD", new_ref="", file_diffs=[broken, good], parse_errors=errors)
+    sent = []
+    with (
+        patch("intentumdiff.rust_core.live_parse_review_request",
+              return_value={"parsed": {"old_ref": "HEAD", "new_ref": "", "stream": stream}}),
+        patch("intentumdiff.core.commit_differ.CommitDiffer"),
+        patch("intentumdiff.rust_core.live_error_response", side_effect=_error),
+        patch.object(server, "_run_streaming_review", return_value=review),
+        patch("intentumdiff.rust_core.live_handle_review",
+              return_value={"commit_diff": review.model_dump(mode="json")}),
+    ):
+        server._process_review_request({"op": "review"}, 34, sent.append)
+
+    assert len(sent) == 1
+    if extra_error:
+        assert sent[0]["ok"] is False
+        assert "other.js" in sent[0]["error"]["message"]
+        return
+    assert sent[0]["ok"] is True
+    assert sent[0]["commit_diff"]["parse_errors"] == errors
+    served = {d["new_filename"]: d for d in sent[0]["commit_diff"]["file_diffs"]}
+    assert served["broken.js"]["metadata"]["review_status"] == "not_reviewed"
+    assert set(served) == {"broken.js", "good.js"}
+
+
+@pytest.mark.parametrize("stream", [False, True])
 @pytest.mark.parametrize("corruption", [
     "missing_changes", "missing_change_groups", "missing_parse_errors",
     "missing_guardrail_violations", "invalid_changes",

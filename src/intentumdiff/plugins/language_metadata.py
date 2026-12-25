@@ -7,6 +7,10 @@ usable while plugin authors adopt the richer contract.
 
 from __future__ import annotations
 
+import json
+from functools import cache
+from pathlib import Path
+
 from intentumdiff.core.models import LanguagePluginInfo
 
 _BUILTIN_LAST_UPDATED = "2026-05-19"
@@ -130,48 +134,20 @@ _DEFAULT_FILENAMES: dict[str, str] = {
     "zig": "code.zig",
 }
 
+# Languages with no parser of their own in the packaged manifest.
 _EXTENSIONS: dict[str, list[str]] = {
-    "python": [".py", ".pyi"],
-    "javascript": [".js", ".mjs", ".cjs", ".jsx"],
-    "typescript": [".ts", ".mts", ".cts"],
-    "tsx": [".tsx"],
-    "sql": [".sql", ".ddl", ".dml"],
     "dbt-sql": [".sql"],
     "dbt-yaml": [".yml", ".yaml"],
-    "yaml": [".yml", ".yaml"],
-    "json": [".json"],
-    "m": [".m"],
-    "markdown": [".md", ".markdown", ".mdown", ".mkd", ".mkdn"],
-    "toml": [".toml"],
-    "ini": [".ini", ".cfg", ".conf", ".editorconfig", ".gitconfig"],
-    "gomod": ["go.mod"],
-    "make": ["Makefile", "GNUmakefile", ".mk", ".make"],
-    "proto": [".proto"],
-    "cmake": ["CMakeLists.txt", ".cmake"],
-    "html": [".html", ".htm"],
-    "graphql": [".graphql", ".gql"],
-    "gitignore": [
-        ".gitignore",
-        ".dockerignore",
-        ".npmignore",
-        ".eslintignore",
-        ".prettierignore",
-        ".helmignore",
-        ".gcloudignore",
-        ".cursorignore",
-        ".vscodeignore",
-    ],
-    "latex": [".tex", ".latex"],
-    "asciidoc": [".adoc", ".asciidoc", ".asc"],
-    "ocaml": [".ml", ".mli"],
-    "po": [".po", ".pot"],
-    "reasonml": [".re", ".rei"],
-    "css": [".css"],
-    "scss": [".scss"],
-    "xml": [".xml"],
     "terraform": [".tf", ".hcl"],
-    "dockerfile": ["Dockerfile"],
 }
+
+
+@cache
+def _manifest_parsers() -> dict[str, dict]:
+    """The packaged parser list the engine itself selects from, by language."""
+    manifest = Path(__file__).parents[1] / "wasm" / "parser_manifest.json"
+    return json.loads(manifest.read_text(encoding="utf-8"))["parsers"]
+
 
 _DISPLAY_NAMES: dict[str, tuple[str, str]] = {
     "adf": ("Azure Data Factory", "ADF"),
@@ -231,7 +207,10 @@ def fallback_language_info(
 
     language_name, short_name = _title(language_id)
     default_filename = _DEFAULT_FILENAMES.get(language_id, f"code.{language_id}")
-    extensions = _EXTENSIONS.get(language_id)
+    extensions = (
+        _EXTENSIONS.get(language_id)
+        or _manifest_parsers().get(language_id, {}).get("extensions")
+    )
     if extensions is None and "." in default_filename:
         extensions = ["." + default_filename.rsplit(".", 1)[1]]
     return LanguagePluginInfo(
@@ -240,7 +219,7 @@ def fallback_language_info(
         language_short_name=short_name,
         monaco_language=_MONACO.get(language_id, "plaintext"),
         default_filename=default_filename,
-        language_file_extensions=extensions or [],
+        language_file_extensions=list(extensions or []),
         author=author,
         plugin_version=plugin_version,
         last_updated=last_updated or (_BUILTIN_LAST_UPDATED if is_trusted else ""),

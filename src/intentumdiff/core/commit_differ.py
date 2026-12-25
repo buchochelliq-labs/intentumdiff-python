@@ -339,7 +339,7 @@ class CommitDiffer:
             cross_file_changes=[
                 cross_file_change_from_core(item) for item in index["cross_file_changes"]
             ],
-            parse_errors=parse_errors,
+            parse_errors=parse_errors + index.get("parse_errors", []),
             cross_file_index_status=index["cross_file_index_status"],
             cross_file_index_complete=index["cross_file_index_complete"],
             indexed_file_count=index["indexed_file_count"],
@@ -417,6 +417,8 @@ class CommitDiffer:
             "old_filename": result.old_path,
             "new_filename": result.new_path,
             "language": language,
+            # Core leaves out a file it marked as not reviewed, and words the reason.
+            "diff": result.file_diff.model_dump(mode="json", include={"metadata", "parse_errors"}),
         }
         for side, filename, content in (
             ("old", result.old_path, result.old_content),
@@ -442,9 +444,4 @@ class CommitDiffer:
 
     def _parse_to_tree(self, filename: str, language: str, content: str) -> "SemanticNode":
         """Parse *content* with the ``SemanticDiffer`` FullParse parser pipeline."""
-        tree, _language = self._differ.parse(
-            content,
-            filename,
-            language_hint=language,
-        )
-        return tree
+        return self._differ.parse(content, filename, language_hint=language)[0]

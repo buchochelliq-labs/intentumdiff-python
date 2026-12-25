@@ -614,7 +614,7 @@ class PluginRegistry:
         while True:
             with _record_phase(phase_recorder, "parser_candidate_shortlist"):
                 action = _required_engine_json("filename_selection_next", json.dumps({
-                    "request": request, "events": events,
+                    "request": request, "events": events, "wasm_dir": str(builtin_wasm_dir()),
                 }), result_type=dict)
             kind = action["kind"]
             if kind == "load":
@@ -897,7 +897,6 @@ def _fallback_info_for_catalog(
         author=entry.author,
         plugin_version=entry.package_version,
     )
-
 
 
 def _discover_parser_catalog(
