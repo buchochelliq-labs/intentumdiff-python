@@ -185,6 +185,43 @@ def verified_mirror_component(slug: str, mirror: Path, ref: str | None,
     return name, ref, digest, payload, dict(source)
 
 
+def verified_mirror_renderers(
+    mirror: Path, repo: str, ref: str, artifact: str, pins: dict[str, str],
+) -> dict[str, tuple[bytes, dict]] | None:
+    """Return all four mirrored renderers, or None when the mirror holds another build.
+
+    Core keeps a renderer artifact for 30 days, so the reviewed one expired on 2026-12-27
+    and every build of an unchanged tree failed. As for parsers, the registry stays the
+    root of trust for the source commit and each checksum.
+    """
+    import hashlib
+    import json
+
+    if set(pins) != REQUIRED_RENDERER_FILES:
+        raise ValueError("renderer mirror has an incomplete pin inventory")
+    manifest = mirror / "wasm_provenance.json"
+    if not manifest.is_file():
+        return None
+    checked: dict[str, tuple[bytes, dict]] = {}
+    try:
+        records = json.loads(manifest.read_text())["artifacts"]
+        for name in sorted(pins):
+            source = records[name]["source"]
+            if source["commit"] != ref:
+                return None
+            if (source["repository"] != f"https://github.com/buchochelliq-labs/{repo}"
+                    or source["artifact"] != artifact
+                    or records[name]["sha256"] != pins[name]):
+                raise ValueError(f"mirror source/checksum disagrees with registry for {name}")
+            payload = (mirror / name).read_bytes()
+            if hashlib.sha256(payload).hexdigest() != pins[name]:
+                raise ValueError(f"mirror checksum mismatch for {name}")
+            checked[name] = (payload, dict(source))
+    except (OSError, KeyError, TypeError, AttributeError) as exc:
+        raise ValueError(f"invalid mirror provenance for renderers: {exc!r}") from exc
+    return checked
+
+
 
 def write_reviewed_wasm_manifest(
     wasm_dir: Path,
@@ -524,7 +561,10 @@ def stage_wasm_from_artifacts(token: str, org: str = "buchochelliq-labs",
     # successful core build or stage an unpinned/mismatched component.
     stage = "renderers"
     try:
-        runs = _successful_artifact_runs(get, api, org, renderer_repo, renderer_ref)
+        mirrored = (verified_mirror_renderers(
+            mirror_dir, renderer_repo, renderer_ref, renderer_artifact, renderer_pins,
+        ) if mirror_dir else None)
+        runs = [] if mirrored else _successful_artifact_runs(get, api, org, renderer_repo, renderer_ref)
         art = None
         for run in runs:
             arts = _json.loads(get(run["artifacts_url"]))
@@ -532,7 +572,20 @@ def stage_wasm_from_artifacts(token: str, org: str = "buchochelliq-labs",
                         if a["name"] == renderer_artifact and not a.get("expired")), None)
             if art:
                 break
-        if art is None:
+        if mirrored:
+            for name, (payload, source) in mirrored.items():
+                provenance_sources[name] = {
+                    "repository": source["repository"],
+                    "commit": renderer_ref,
+                    "artifact": renderer_artifact,
+                    "artifact_id": source.get("artifact_id"),
+                    "artifact_archive_sha256": source.get("artifact_archive_sha256"),
+                    "abi_target": None,
+                }
+                (WASM_DEST / name).write_bytes(payload)
+                staged += 1
+            print(f"  verified {len(mirrored)} renderer components from published-wheel mirror")
+        elif art is None:
             missing.append((renderer_repo, f"no {renderer_artifact} artifact at reviewed ref {renderer_ref}"))
         else:
             blob = get(art["archive_download_url"])
@@ -553,6 +606,8 @@ def stage_wasm_from_artifacts(token: str, org: str = "buchochelliq-labs",
                     (WASM_DEST / name).write_bytes(payload)
                     staged += 1
                 print(f"  verified and staged {len(checked)}/{len(REQUIRED_RENDERER_FILES)} renderer components")
+    except ValueError as exc:
+        missing.append((renderer_repo, str(exc)))
     except urllib.error.HTTPError as exc:
         missing.append((renderer_repo, f"HTTP {exc.code} at {stage} ({exc.reason})"))
 
