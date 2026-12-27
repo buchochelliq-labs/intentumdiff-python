@@ -2,13 +2,21 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `747898b43727fe1adb23e93918d86af02fc37934` (core #391 to #410) and
-`REGISTRY_REF` pins registry `6c96a20d9e3757f4a038349795d3d6d777fcefec` (registry #37).
+`CORE_REF` pins core `26bd13416251e60e4868e56dea27488a80ddfdde` (core #391 to #412) and
+`REGISTRY_REF` pins registry `01df75a1f8c9d9b4f6e47ab8f581e3c5ff83e878` (registry #38 and #39).
 
 - A comment that instructs a tool is no longer style-only. Changing a Go build tag, a shebang, a
   Dockerfile `# syntax=`, a database hint or `coding:` is a change with node type `directive`.
   `# type: ignore` and `@ts-ignore` give `check_directive`. Other comments are style-only as before.
 - C and C++: changing `#ifdef` to `#ifndef` is reported. It was called style-only.
+- These edits are reported. They were called style-only:
+  - TypeScript and JavaScript: removing `readonly` or `static`, `key?` to `key`, `let` to `const`.
+  - C and C++: `unsigned` to `signed`, `a.b` to `a->b`, `delete[]` to `delete`.
+  - YAML: any edit inside a `run: | # comment` block, and `|2` to `|3`.
+  - Python, in the live server and whole-commit reviews: a change to a string or docstring that has an
+    escape such as `\n`, for example `'a\nb'` to `'a\nc'`.
+- A comment after a C macro, between the statements of a loop or condition, or inside a long call is no
+  longer reported as a change. Nor are spaces at the end of a folded YAML line.
 - A moved list item in JSON, YAML, TOML or XML is one change that names it, such as "Move number('2')
   from position 2 to 1". It was often missed, or hidden beside another edit. An item that was also
   edited gives the edit and the move, if it has a unique identity such as an `id` or `name`. This
