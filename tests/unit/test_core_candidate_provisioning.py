@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "01df75a1f8c9d9b4f6e47ab8f581e3c5ff83e878"  # Registry #39: TypeScript
+    expected = "fb187eba7963010514a8812714c52c7dbb2eb8a1"  # Registry #40: HTML and JSX
     seen = []
     def get(url, **kwargs):
         seen.append(url)
