@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `051c4847e796da2808570a9a20be95228237220a` (core #391 to #407) and
+`CORE_REF` pins core `5300c15a814475fcba1c95489bffbdb65a8b6d71` (core #391 to #407) and
 `REGISTRY_REF` pins registry `6dfa779328e25a08b5301d05f09ca1a07950263f` (registry #36).
 
 - A comment that instructs a tool is no longer style-only. Changing a Go build tag, a shebang, a
