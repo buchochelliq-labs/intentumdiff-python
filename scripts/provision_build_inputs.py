@@ -27,14 +27,15 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
-# Immutable core: release/v0.0.3-rc with Core #409 and #410 (registry #37 parsers). It includes
+# Immutable core: release/v0.0.3-rc with Core #411 and #412 (registry #38 parsers). It includes
 # Core #393, which reviews the other files when one has a syntax error, and Core #392 (SQL);
-# Core #406 and #407 report tool comments and moved list items, #409 and #410 SQL.
+# Core #406 and #407 report tool comments and moved list items, #409 and #410 SQL,
+# #411 and #412 the edits that a generator with known answers found.
 # Override only for deliberate integration builds, never a moving branch.
-CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "747898b43727fe1adb23e93918d86af02fc37934")
-# Registry #37 re-pins SQL; #36 C and C++; #35 T-SQL, TOML, YAML and Ruby; #32 Groovy (def and typed methods alike); #31 Groovy, Odin and T-SQL fixes; #30 Dart; #29 SDK batches 1 to 7 and MetaForge.
+CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "26bd13416251e60e4868e56dea27488a80ddfdde")
+# Registry #39 and #38 re-pin TypeScript, C and C++, and YAML; #37 SQL; #36 C and C++; #35 T-SQL, TOML, YAML and Ruby; #32 Groovy (def and typed methods alike); #31 Groovy, Odin and T-SQL fixes; #30 Dart; #29 SDK batches 1 to 7 and MetaForge.
 # Each staged component remains separately verified by source commit and SHA-256.
-REGISTRY_REF = "6c96a20d9e3757f4a038349795d3d6d777fcefec"
+REGISTRY_REF = "01df75a1f8c9d9b4f6e47ab8f581e3c5ff83e878"
 
 
 def load_reviewed_registry(get, api: str, org: str):
