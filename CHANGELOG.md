@@ -2,9 +2,14 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `26bd13416251e60e4868e56dea27488a80ddfdde` (core #391 to #412) and
-`REGISTRY_REF` pins registry `01df75a1f8c9d9b4f6e47ab8f581e3c5ff83e878` (registry #38 and #39).
+`CORE_REF` pins core `1f0b454f5ea68981920e18b28752348cbdb9ce7e` (core #391 to #414) and
+`REGISTRY_REF` pins registry `fb187eba7963010514a8812714c52c7dbb2eb8a1` (registry #38 to #40).
 
+- HTML: an edit of text beside a nested tag is reported. Changing `Hello` in
+  `<p>Hello <b>world</b></p>`, an `<option>` with no end tag, or anything in or after an unclosed
+  `<script>` or `<style>` was called style-only. Each piece of text is reported by itself. Tag case
+  (`<p>` to `<P>`) and the order of attributes are not changes.
+- JSX: text that is only indented again, as Prettier does, is no longer reported.
 - A comment that instructs a tool is no longer style-only. Changing a Go build tag, a shebang, a
   Dockerfile `# syntax=`, a database hint or `coding:` is a change with node type `directive`.
   `# type: ignore` and `@ts-ignore` give `check_directive`. Other comments are style-only as before.

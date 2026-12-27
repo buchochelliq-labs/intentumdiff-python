@@ -528,6 +528,9 @@ def run_verb(differ, language, filename, source, verb) -> tuple[str, str | None]
         if derived is None:
             return "skip", f"{verb} not derivable from this snippet"
         mutated, ctx = derived
+        if language == "html" and "copy" in ctx:
+            # HTML ignores the case of a tag name, and names the element in lower case.
+            ctx["copy"] = ctx["copy"].lower()
     except Exception as exc:  # noqa: BLE001 - derivation must survive exotic snippets
         return "skip", f"raised during mutation derivation: {exc}"
     # Engine + verification phase — no exception tolerance past this point.
