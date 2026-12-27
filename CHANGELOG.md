@@ -2,9 +2,18 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `935e1eccb39388e99cabc3444a20e0016201573e` (core #391 to #395) and
-`REGISTRY_REF` pins registry `1899ea4900791f8022f09fc9a6a7b31dcd89684a` (registry #35).
+`CORE_REF` pins core `d87101f616e9c22fb02e7d1f3ed6f96d042ee8b0` (core #391 to #406) and
+`REGISTRY_REF` pins registry `6dfa779328e25a08b5301d05f09ca1a07950263f` (registry #36).
 
+- A comment that instructs a tool is no longer style-only. Changing a Go build tag, a shebang, a
+  Dockerfile `# syntax=`, a database hint or `coding:` is a change with node type `directive`.
+  `# type: ignore` and `@ts-ignore` give `check_directive`. Other comments are style-only as before.
+- C and C++: changing `#ifdef` to `#ifndef` is reported. It was called style-only.
+- A moved list item in JSON, YAML, TOML or XML is one change that names it, such as "Move number('2')
+  from position 2 to 1". It was often missed, or hidden beside another edit. An item that was also
+  edited still gives only the edit.
+- JSON, YAML and TOML: reordering the keys of an object inside a list no longer gives false changes.
+- YAML: `null`, `~` and an empty value are the same value.
 - A changed file with a syntax error no longer stops the whole live-server review
   (`{"op": "review"}`). The other files are reviewed as usual. The broken one is served as a text
   comparison with `metadata.review_status = "not_reviewed"`, is named in the review's
