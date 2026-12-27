@@ -74,6 +74,12 @@ def _assert_no_moves_or_reorders(diff: SemanticDiff) -> None:
     assert not offenders
 
 
+def _assert_moves(diff: SemanticDiff, *descriptions: str) -> None:
+    moves = {ChangeType.MOVE, ChangeType.REORDER}
+    found = [change.description for change in diff.changes if change.change_type in moves]
+    assert found == list(descriptions)
+
+
 def _assert_has_change(
     diff: SemanticDiff,
     change_type: ChangeType,
@@ -161,7 +167,7 @@ def test_json_keyed_array_items_survive_insertion_and_reordering() -> None:
     diff = _diff("json", old, new)
 
     _assert_structured(diff)
-    _assert_no_moves_or_reorders(diff)
+    _assert_moves(diff, "Move object('extract') from position 1 to 3")
     _assert_has_change(diff, ChangeType.MODIFICATION, old_tokens=("30",), new_tokens=("60",))
     _assert_has_change(diff, ChangeType.ADDITION, new_tokens=("validate",))
     _assert_no_add_delete_identity(diff, "copy")
@@ -193,7 +199,7 @@ services:
     diff = _diff("yaml", old, new)
 
     _assert_structured(diff)
-    _assert_no_moves_or_reorders(diff)
+    _assert_moves(diff, "Move block_mapping('api') from position 1 to 3")
     _assert_has_change(
         diff,
         ChangeType.MODIFICATION,

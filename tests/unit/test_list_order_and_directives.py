@@ -1,4 +1,4 @@
-"""List moves, tool comments and YAML nulls, as the package serves them (core #396, #397, #399)."""
+"""List moves, tool comments and YAML nulls, as the package serves them (core #396, #397, #399, #407)."""
 
 from __future__ import annotations
 

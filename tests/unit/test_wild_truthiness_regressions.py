@@ -847,13 +847,13 @@ data:
 # ---------------------------------------------------------------------------
 
 
-def test_json_keyed_array_reorder_with_one_internal_edit_reports_only_the_edit(
+def test_json_keyed_array_reorder_with_one_internal_edit_reports_both(
     matcher: MatcherChoice,
 ) -> None:
     """Two JSON objects in an array swap position; one of them has an internal edit.
 
-    Each element has a stable ``id`` key. The reorder is order-invariant
-    noise; the only honest change is the internal value edit.
+    A JSON array is ordered, and each element has a stable ``id`` key, so the
+    honest changes are the internal value edit and one move.
     """
     diff = _diff(
         """\
@@ -878,8 +878,9 @@ def test_json_keyed_array_reorder_with_one_internal_edit_reports_only_the_edit(
     )
 
     types = _types(diff)
-    # The honest change is `train.retries: 2 -> 3`. Any ADDITION/DELETION
+    # The honest changes are `train.retries: 2 -> 3` and one move. Any ADDITION/DELETION
     # for the reordered elements is positional-matcher noise.
+    assert types.get("MOVE") == 1, f"[{matcher}] expected one MOVE, got {types}"
     assert not types.get("ADDITION"), (
         f"[{matcher}] expected zero ADDITION noise for the keyed-array "
         f"reorder, got {types}"

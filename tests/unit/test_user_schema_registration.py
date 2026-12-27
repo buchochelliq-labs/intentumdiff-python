@@ -67,8 +67,8 @@ def _raising_fetcher(url: str, headers: dict[str, str]):
 def test_descriptor_registration_changes_matching_behavior(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Mode 1 round-trip: the registered identity key compacts a keyed-array
-    reorder + edit to exactly one MODIFICATION (without it: reorder churn)."""
+    """Mode 1 round-trip: the registered identity key follows a keyed-array item
+    that was moved and edited: one MODIFICATION and one MOVE (without it: churn)."""
     _register(tmp_path, monkeypatch, _ACME_DESCRIPTOR)
 
     diff = SemanticDiffer().diff_strings(
@@ -80,7 +80,8 @@ def test_descriptor_registration_changes_matching_behavior(
     assert schema["provider_id"] == "user:acme-service-config"
     assert schema["status"] == "user-profile"
     assert schema["identity_fields"] == ["route"]
-    assert [change.change_type.name for change in diff.changes] == ["MODIFICATION"]
+    assert [change.change_type.name for change in diff.changes] == ["MODIFICATION", "MOVE"]
+    assert "from position" in diff.changes[1].description
     change = diff.changes[0]
     assert change.old_node.label == "pay_v1"
     assert change.new_node.label == "pay_v2"
