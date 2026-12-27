@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `5300c15a814475fcba1c95489bffbdb65a8b6d71` (core #391 to #407) and
-`REGISTRY_REF` pins registry `6dfa779328e25a08b5301d05f09ca1a07950263f` (registry #36).
+`CORE_REF` pins core `747898b43727fe1adb23e93918d86af02fc37934` (core #391 to #410) and
+`REGISTRY_REF` pins registry `6c96a20d9e3757f4a038349795d3d6d777fcefec` (registry #37).
 
 - A comment that instructs a tool is no longer style-only. Changing a Go build tag, a shebang, a
   Dockerfile `# syntax=`, a database hint or `coding:` is a change with node type `directive`.
@@ -22,6 +22,14 @@
 - SQL: changing only the letter case of keywords, or adding a comment, is no longer reported.
   Changes made only of keywords now are: removing `NOT NULL`, `PRIMARY KEY` or `DISTINCT`, and
   `UNION ALL` to `UNION`, were called style-only. A renamed table alias is one change.
+- SQL for Databricks, Spark and Snowflake is reviewed in detail: Delta table clauses, `CLUSTER BY`,
+  `OPTIMIZE ... ZORDER BY`, `COPY INTO`, `QUALIFY`, `PIVOT`, `UNPIVOT`, `TABLESAMPLE`,
+  `VERSION AS OF`, `SELECT * EXCEPT`, paths such as `raw:a.b[1]` and `|>` pipes. They gave a vague
+  change or a text comparison. Files of 200 statements are read, where the limit was about 36. An
+  unquoted table alias named `qualify` is no longer read.
+- SQL: renaming a column is one change, where it was up to four.
+- SQL: `INNER JOIN` and `JOIN`, `LEFT OUTER JOIN` and `LEFT JOIN`, `<>` and `!=`, `ORDER BY a ASC`
+  and `ORDER BY a`, and `a AS x` and `a x` are equivalent.
 - T-SQL: a clause is found anywhere on a line, and the letter case of keywords is ignored.
 - TOML and YAML: a file that could not be read in full is reported as a parse error, instead of
   being compared from the part that was read.

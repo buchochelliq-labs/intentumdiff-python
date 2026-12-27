@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "6dfa779328e25a08b5301d05f09ca1a07950263f"  # Registry #36: C and C++
+    expected = "6c96a20d9e3757f4a038349795d3d6d777fcefec"  # Registry #37: SQL
     seen = []
     def get(url, **kwargs):
         seen.append(url)
