@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `d87101f616e9c22fb02e7d1f3ed6f96d042ee8b0` (core #391 to #406) and
+`CORE_REF` pins core `5300c15a814475fcba1c95489bffbdb65a8b6d71` (core #391 to #407) and
 `REGISTRY_REF` pins registry `6dfa779328e25a08b5301d05f09ca1a07950263f` (registry #36).
 
 - A comment that instructs a tool is no longer style-only. Changing a Go build tag, a shebang, a
@@ -11,7 +11,8 @@
 - C and C++: changing `#ifdef` to `#ifndef` is reported. It was called style-only.
 - A moved list item in JSON, YAML, TOML or XML is one change that names it, such as "Move number('2')
   from position 2 to 1". It was often missed, or hidden beside another edit. An item that was also
-  edited still gives only the edit.
+  edited gives the edit and the move, if it has a unique identity such as an `id` or `name`. This
+  includes the identity field of a schema you registered.
 - JSON, YAML and TOML: reordering the keys of an object inside a list no longer gives false changes.
 - YAML: `null`, `~` and an empty value are the same value.
 - A changed file with a syntax error no longer stops the whole live-server review
