@@ -76,7 +76,7 @@ A rename, a changed signature and three behavior edits, told apart:
 
 `intentumdiff impact` lists the code that uses functions, methods and classes a change deleted,
 renamed, moved or gave a different signature, including files the change did not touch. It covers
-Python.
+Python, JavaScript and TypeScript.
 
 ![intentumdiff impact: an import that will fail and three more places to check](https://raw.githubusercontent.com/buchochelliq-labs/intentumdiff-python/HEAD/docs/media/cli-impact.png)
 

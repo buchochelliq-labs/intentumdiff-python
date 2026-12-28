@@ -45,7 +45,8 @@ def test_listed_files_are_reviewed_under_the_names_given(tmp_path: Path) -> None
         {"new_path": "model/c.mfl", "old": None, "new": str(new / "b.mfl")},
     ]
 
-    review = review_file_pairs(pairs, str(tmp_path), wasm_dir=str(builtin_wasm_dir()))["commit_diff"]
+    answer = review_file_pairs(pairs, str(tmp_path), wasm_dir=str(builtin_wasm_dir()))
+    review = answer["commit_diff"]
 
     assert [diff["new_filename"] for diff in review["file_diffs"]] == ["model/a.mfl", "model/c.mfl"]
 

@@ -194,7 +194,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Show what else uses the code a git change deleted, renamed or re-signed.",
         description=(
             "Follow a git change to the code it affects, including files it did not touch. "
-            "Covers Python functions, methods and classes."
+            "Covers functions, methods and classes in Python, JavaScript and TypeScript."
         ),
     )
     impact_p.add_argument("--repo", default=".", metavar="REPO", help="Repository (default: .).")

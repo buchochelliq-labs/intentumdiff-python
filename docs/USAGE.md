@@ -26,7 +26,7 @@ intentumdiff git                      # every changed file vs HEAD (current repo
 intentumdiff git --repo ../other      # the same for another repository
 intentumdiff git src/app.py           # one file; `git REPO FILE` names the repository too
 intentumdiff git --old HEAD~1 --new HEAD   # semantic diff of a commit range
-intentumdiff impact                   # who uses the functions this change broke (Python)
+intentumdiff impact                   # who uses the functions this change broke
 intentumdiff tree old/ new/           # two folders as one change, without git
 intentumdiff pairs list.json          # a list of file pairs, from any version control system
 intentumdiff file old.py new.py       # two files
@@ -59,8 +59,9 @@ first. `--depth 2` adds the users of those, and so on; those are reached by the 
 need not be broken. It takes `--repo`, `--old`, `--new`, `--staged` and `--unpushed` as
 `intentumdiff git` does, and `--format json` for the graph.
 
-It covers Python. A method call is followed when the class is known: from `self`, a type annotation,
-`x = Class(...)`, or a loop over an annotated list. Changed special methods (`__eq__`) and files in
+It covers Python, JavaScript and TypeScript. A method call is followed when the class is known: from `self` or `this`, a type
+annotation, `x = Class(...)` or `new Class(...)`, or a loop over an annotated list. JavaScript imports are followed through re-exports,
+`require`, `tsconfig` paths and the repository's own packages. JSDoc types are not read. Changed special methods (`__eq__`) and files in
 other languages are listed as not followed. Calls on objects of unknown type and names built at run
 time (`getattr`) are not seen, so an empty answer does not prove that nothing breaks.
 
