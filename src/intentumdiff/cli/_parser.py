@@ -60,6 +60,7 @@ from intentumdiff.cli._commands import (  # noqa: F401
     _cmd_index,
     _cmd_live_server,
     _cmd_lsp_server,
+    _cmd_pairs,
     _cmd_patch,
     _cmd_plugins_add,
     _cmd_plugins_install,
@@ -68,6 +69,7 @@ from intentumdiff.cli._commands import (  # noqa: F401
     _cmd_security_check,
     _cmd_serve,
     _cmd_string,
+    _cmd_tree,
     _cmd_watch,
     _GitPositionalsAction,
 )
@@ -165,6 +167,26 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     git_p.set_defaults(func=_cmd_git)
+
+    # ── tree, pairs ────────────────────────────────────────────────────────
+    tree_p = sub.add_parser("tree", help="Diff two folders, with moves between files.", description=(
+        "Diff every file that differs between two folders as one change. Needs no git."))
+    tree_p.add_argument("old", metavar="OLD", help="Folder with the old version of the project.")
+    tree_p.add_argument("new", metavar="NEW", help="Folder with the new version of the project.")
+    tree_p.set_defaults(func=_cmd_tree)
+    pairs_p = sub.add_parser("pairs", help="Diff a list of file pairs as one change.", description=(
+        'Diff the files of a JSON list as one change: [{"old_path", "new_path", "old", "new"}]. '
+        '"old" and "new" are files on disk, or null for a file that was added or deleted; the '
+        "paths are the names to report. Needs no git."))
+    pairs_p.add_argument("list", nargs="?", default="-", metavar="LIST", help=(
+        'The list, or "-" to read it from standard input (default: -).'))
+    pairs_p.add_argument("--root", default=".", metavar="DIR", help=(
+        "Project folder, for its guardrail policy and schemas (default: .)."))
+    pairs_p.set_defaults(func=_cmd_pairs)
+    for folder_p in (tree_p, pairs_p):
+        folder_p.add_argument("--json", action="store_true", help="Print the review as JSON.")
+        folder_p.add_argument("--wasm-dir", default=None, metavar="DIR", help=(
+            "Folder with the parsers (default: those of this package)."))
 
     # ── impact ─────────────────────────────────────────────────────────────
     impact_p = sub.add_parser(
@@ -1009,6 +1031,8 @@ if _CLICK_RUNTIME_AVAILABLE:
     for _name, _help in [
         ("shell", "Start the interactive IntentumDiff command shell."),
         ("git", "Diff files or commits in a git repository."),
+        ("tree", "Diff two folders, with moves between files."),
+        ("pairs", "Diff a list of file pairs as one change."),
         ("impact", "Show what else uses the functions a git change broke."),
         ("assets", "Perceptual diffs for non-text assets."),
         ("file", "Diff two local files."),

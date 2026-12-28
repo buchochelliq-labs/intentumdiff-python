@@ -62,6 +62,7 @@ intentumdiff git                     # everything you have changed
 intentumdiff git src/app.py          # one file
 intentumdiff file old.py new.py      # two files
 intentumdiff impact                  # what else uses the functions you broke
+intentumdiff tree old/ new/          # two folders, without git
 intentumdiff --help                  # or: python -m intentumdiff --help
 ```
 

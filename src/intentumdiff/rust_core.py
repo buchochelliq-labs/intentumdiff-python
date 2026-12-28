@@ -629,6 +629,12 @@ def review_file_pairs(
     )
 
 
+def render_cli_commit_review(review: dict[str, Any], *, as_json: bool) -> dict[str, str]:
+    """Transport what core's ``tree`` and ``pairs`` commands print: ``stdout`` and ``stderr``."""
+    request = json.dumps({"review": review, "json": as_json})
+    return _required_engine_json("render_cli_commit_review", request, result_type=dict)
+
+
 def render_cli_impact(graph: dict[str, Any], *, width: int, color: bool) -> str:
     """Transport core's terminal text for an :func:`impact_review` graph."""
     request = json.dumps({"graph": graph, "width": width, "color": color})

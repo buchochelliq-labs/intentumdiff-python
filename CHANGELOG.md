@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `8d28872a2ae735f46d2756e142ce27c0cdc98fd9` (core #391 to #418) and
+`CORE_REF` pins core `0b1ca191354311d1753219e8544dfde2ef0dabc4` (core #391 to #419) and
 `REGISTRY_REF` pins registry `bfa587148ae3bdc318a13e5c263e8ad8328e1089` (registry #38 to #42).
 
 - Another spelling of the same value is not a change: `1.0` and `1e0`, `0xff` and `255`, `"\u0061"` and `"a"`. Values are
@@ -12,7 +12,10 @@
 - DAX: a measure written as Power BI shows it, `Total Sales = SUM(Sales[Amount])`, is read as a measure.
 - `Change.fact_delta` lists the facts that changed, such as a signature's `param_count` and `default_count`, so a new
   required parameter differs from a new optional one.
-- `rust_core.review_trees` reviews two folders and `rust_core.review_file_pairs` a list of files, both without git.
+- `intentumdiff tree OLD NEW` reviews two folders and `intentumdiff pairs LIST` a list of files, both without git. They take the
+  options of core's native commands and print the same. From Python: `rust_core.review_trees` and `rust_core.review_file_pairs`.
+- Python: a file that a formatter such as Black changed, quotes and spacing together, is equivalent. It was "incomplete".
+- Removing a `# type: ignore` is reported when its line only got other quotes or spaces. It was hidden.
 - Edits of text that a parser gives no node were called equivalent. They are reported now: `entity "A"` to
   `dimension "A"` in MetaForge, `val a = 1` to `val a = 2` in Kotlin, `EXPOSE 3000` to `EXPOSE 7000` in a
   Dockerfile, a DAX measure written as `Name = expression`, a renamed alias of a SCSS `@use`, and more.
