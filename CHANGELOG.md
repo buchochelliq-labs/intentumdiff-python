@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `0b1ca191354311d1753219e8544dfde2ef0dabc4` (core #391 to #419) and
+`CORE_REF` pins core `12a15e1b5a74bb9298a4ad95bbb9e71bc0ad8fcd` (core #391 to #419) and
 `REGISTRY_REF` pins registry `bfa587148ae3bdc318a13e5c263e8ad8328e1089` (registry #38 to #42).
 
 - Another spelling of the same value is not a change: `1.0` and `1e0`, `0xff` and `255`, `"\u0061"` and `"a"`. Values are

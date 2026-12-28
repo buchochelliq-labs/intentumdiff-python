@@ -126,3 +126,14 @@ def test_a_change_carries_the_facts_that_changed() -> None:
     assert optional["param_count"] == required["param_count"] == (2, 3)
     assert optional["default_count"] == (1, 2)
     assert "default_count" not in required
+
+
+def test_a_type_ignore_that_a_formatter_lost_is_reported() -> None:
+    old = "x: int = f('a')  # type: ignore\n"
+    new = 'x: int = f(\n    "a"\n)\n'
+
+    diff = SemanticDiffer().diff_strings(old, new, "a.py")
+
+    assert [change.description for change in diff.changes] == [
+        "Delete check_directive('# type: ignore')"
+    ]
