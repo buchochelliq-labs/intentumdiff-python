@@ -53,3 +53,14 @@ def test_each_shipped_parser_language_has_a_source_corpus_fixture() -> None:
             for path in fixture.glob("playground.*")
             if path.name != "playground.expect.json"
         ), f"{language}: source snippet missing"
+
+
+def test_no_two_languages_share_a_source_snippet() -> None:
+    """Two languages with one file means that one of them is not tested (core #28)."""
+    seen: dict[bytes, str] = {}
+    for path in sorted(_CORPUS.glob("*/playground.*")):
+        if path.name == "playground.expect.json":
+            continue
+        language = path.parent.name
+        other = seen.setdefault(path.read_bytes(), language)
+        assert other == language, f"{language} and {other} have the same source snippet"
