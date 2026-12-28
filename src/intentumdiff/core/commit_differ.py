@@ -438,6 +438,7 @@ class CommitDiffer:
                 except (PluginError, ValueError, RuntimeError) as exc:
                     # Transport the parse failure; core decides how it affects the index.
                     error = str(exc) or type(exc).__name__
+            entry[f"{side}_source"] = content
             entry[f"{side}_tree"] = tree
             entry[f"{side}_error"] = error
         return entry

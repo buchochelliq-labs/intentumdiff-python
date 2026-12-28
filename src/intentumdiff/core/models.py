@@ -398,6 +398,9 @@ class Change(BaseModel, frozen=True):
     # Sibling indices for REORDER changes
     old_index: int | None = None
     new_index: int | None = None
+    # Core's list of the node facts that changed, such as a signature's ``param_count``:
+    # ``{"kind", "from", "to"}`` (core #332). None when core reports none.
+    fact_delta: list[dict[str, Any]] | None = None
 
     @field_validator("change_type", mode="before")
     @classmethod
