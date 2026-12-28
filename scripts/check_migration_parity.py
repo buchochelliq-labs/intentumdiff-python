@@ -512,7 +512,7 @@ def check_vbnet_declaration_extent(case: dict, diff: dict) -> None:
 
 
 def check_tsx_literal_exact(case: dict, diff: dict) -> None:
-    """Independently pin the source-judged TSX Alice -> AliceX leaf span.
+    """Independently pin the source-judged TSX react -> reactX leaf span, on the first line.
 
     Bounds and cross-API agreement do not establish the right start or end.
     """
@@ -522,11 +522,11 @@ def check_tsx_literal_exact(case: dict, diff: dict) -> None:
     assert len(changes) == 1 and changes[0]["change_type"] == "MODIFICATION", (
         case["id"], "expected one semantic literal edit", diff
     )
-    for side, label, end_col in (("old_node", "Alice", 27), ("new_node", "AliceX", 28)):
+    for side, label, end_col in (("old_node", "react", 31), ("new_node", "reactX", 32)):
         node = changes[0][side]
         assert node["label"] == label, (case["id"], side, "incorrect literal", diff)
         assert node["position"] == {
-            "start_line": 6, "start_col": 22, "end_line": 6, "end_col": end_col
+            "start_line": 0, "start_col": 26, "end_line": 0, "end_col": end_col
         }, (case["id"], side, "incorrect exact UTF-8 source span", diff)
     assert not diff.get("metadata", {}).get("ignored_style_changes"), (
         case["id"], "literal modification falsely classified as formatting", diff
@@ -661,8 +661,8 @@ def dedicated_source_cases() -> list[dict]:
     locale transport may replace this explicit fixture factory, not the gate.
     """
     cases = []
-    # Dedicated TSX rendered-text case. The ordinary TSX corpus is a TypeScript
-    # string-literal example, so it does not exercise JSX text at all. A change
+    # Dedicated TSX rendered-text case. The ordinary TSX corpus case edits a
+    # string literal, so it does not exercise JSX text at all. A change
     # inside <span> must remain Rust-owned semantic evidence, not IGNORED_STYLE.
     jsx_old = "export function Hello() {\n  return <span>Alïcë</span>;\n}\n"
     jsx_new = jsx_old.replace("Alïcë", "AlïcëX")
