@@ -195,6 +195,9 @@ Proof: no reference from `src`; tests that only exercised these are removed or r
   native CLI. Core's `review_trees` and `review_file_pairs` do the review and `render_cli_commit_review` gives the text for stdout
   and stderr. This raised `cli/__init__.py` (260 → 264), `cli/_commands.py` (2271 → 2306) and `cli/_parser.py` (1082 → 1106),
   63 lines in all. Proof: `tests/unit/test_tree_review.py`.
+- `intentumdiff mcp` was added in the same way (maintainer's decision, 2026-12-28). Core's `mcp_answer` does all the work; Python
+  carries each line from stdin to core and the reply to stdout. This raised `cli/__init__.py` (264 → 266), `cli/_commands.py`
+  (2306 → 2324) and `cli/_parser.py` (1106 → 1115), 29 lines in all. Proof: `tests/unit/test_cli_mcp.py`.
 - Still open: the core finalize `tree_too_large` decline is answered by a Python-requested
   `source_fallback_diff` (S3), and the certified-batch decline reroute (S4).
 

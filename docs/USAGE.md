@@ -29,6 +29,7 @@ intentumdiff git --old HEAD~1 --new HEAD   # semantic diff of a commit range
 intentumdiff impact                   # who uses the functions this change broke
 intentumdiff tree old/ new/           # two folders as one change, without git
 intentumdiff pairs list.json          # a list of file pairs, from any version control system
+intentumdiff mcp                      # answers a coding agent's questions (started by the agent)
 intentumdiff file old.py new.py       # two files
 intentumdiff string "$OLD" "$NEW" --filename x.py
 intentumdiff cache stats              # cache admin
@@ -64,6 +65,18 @@ annotation, `x = Class(...)` or `new Class(...)`, or a loop over an annotated li
 `require`, `tsconfig` paths and the repository's own packages. JSDoc types are not read. Changed special methods (`__eq__`) and files in
 other languages are listed as not followed. Calls on objects of unknown type and names built at run
 time (`getattr`) are not seen, so an empty answer does not prove that nothing breaks.
+
+### Letting a coding agent ask
+
+`intentumdiff mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server. The agent's program starts it:
+
+```json
+{"mcpServers": {"intentumdiff": {"command": "intentumdiff", "args": ["mcp", "/path/to/project"]}}}
+```
+
+The agent can then ask what a Git change does (`review_changes`), what an edit would change (`review_edit`), what a change broke
+(`find_broken_uses`) and what uses a function (`find_uses`). The server only reads, and only that project. See
+[MCP.md in core](https://github.com/buchochelliq-labs/intentumdiff-core/blob/release/v0.0.3-rc/docs/MCP.md) for the details.
 
 ## Configuration
 

@@ -158,6 +158,24 @@ def _cmd_pairs(args: argparse.Namespace) -> None:
     _print_commit_review(args, review)
 
 
+def _cmd_mcp(args: argparse.Namespace) -> None:
+    """Carry a coding agent's messages between standard input and output and core."""
+    from intentumdiff.plugins.registry import builtin_wasm_dir
+    from intentumdiff.rust_core import mcp_answer
+
+    try:
+        root = str(Path(args.repo).resolve(strict=True))
+    except OSError as exc:
+        sys.stderr.write(f"error: {exc}\n")
+        sys.exit(1)
+    wasm_dir = args.wasm_dir or str(builtin_wasm_dir())
+    for line in filter(bytes.strip, sys.stdin.buffer):
+        reply = mcp_answer(line.decode("utf-8", "replace"), root, wasm_dir)
+        if reply is not None:
+            sys.stdout.buffer.write(reply.encode("utf-8") + b"\n")
+            sys.stdout.buffer.flush()
+
+
 def _print_commit_review(args: argparse.Namespace, review: Callable[[str], dict[str, Any]]) -> None:
     from intentumdiff.plugins.registry import builtin_wasm_dir
     from intentumdiff.rust_core import render_cli_commit_review
