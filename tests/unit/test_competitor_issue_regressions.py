@@ -217,9 +217,10 @@ def test_scss_use_alias_and_variable_change_parse_cleanly() -> None:
         filename="style.scss",
     )
 
-    assert [change.change_type for change in diff.changes] == [ChangeType.MODIFICATION]
-    assert "red" in (diff.changes[0].old_node.label if diff.changes[0].old_node else "")
-    assert "green" in (diff.changes[0].new_node.label if diff.changes[0].new_node else "")
+    assert [change.description for change in diff.changes] == [
+        "Change 't' to 'theme' in stylesheet",
+        "Update property_value('t.$red') -> property_value('theme.$green') in declaration('color')",
+    ]
 
 
 def test_cpp_preprocessor_macro_and_template_change_parse_cleanly() -> None:

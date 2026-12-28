@@ -38,7 +38,7 @@ def test_stage_core_accepts_immutable_commit(tmp_path, monkeypatch):
 def test_registry_uses_reviewed_immutable_commit():
     script = Path(__file__).resolve().parents[2] / "scripts" / "provision_build_inputs.py"
     namespace = runpy.run_path(str(script))
-    expected = "fb187eba7963010514a8812714c52c7dbb2eb8a1"  # Registry #40: HTML and JSX
+    expected = "bdb92c762cb17a8f126b4f6642ae0bf8991d14be"  # Registry #41: T-SQL, JSON, CMake
     seen = []
     def get(url, **kwargs):
         seen.append(url)

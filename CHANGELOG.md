@@ -2,9 +2,20 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `1f0b454f5ea68981920e18b28752348cbdb9ce7e` (core #391 to #414) and
-`REGISTRY_REF` pins registry `fb187eba7963010514a8812714c52c7dbb2eb8a1` (registry #38 to #40).
+`CORE_REF` pins core `d6776a9cbfea688a9914cf6cdc218adce1682281` (core #391 to #416) and
+`REGISTRY_REF` pins registry `bdb92c762cb17a8f126b4f6642ae0bf8991d14be` (registry #38 to #41).
 
+- Edits of text that a parser gives no node were called equivalent. They are reported now: `entity "A"` to
+  `dimension "A"` in MetaForge, `val a = 1` to `val a = 2` in Kotlin, `EXPOSE 3000` to `EXPOSE 7000` in a
+  Dockerfile, a DAX measure written as `Name = expression`, a renamed alias of a SCSS `@use`, and more.
+- "Parser payload changed in block("A")" now says what changed: "Change 'entity' to 'dimension' in block('A')".
+- T-SQL: re-wrapping a script is not a change, and a stored procedure is read as statements.
+- T-SQL follows the same rules as SQL: `INNER JOIN` to `JOIN` or `<>` to `!=` is not a change, and a renamed table
+  alias is one change.
+- Each review says how well its language has been measured, in `metadata["language_support"]`: `measured`, `limited`,
+  `unmeasured`, or `text_comparison` when the parser was not used. The counts come from core's accuracy scorecard.
+- A MetaForge block that moved to another file is reported as a move.
+- JSON and CMake: a file that no JSON dialect allows, or that CMake refuses to read, is a parse error.
 - HTML: an edit of text beside a nested tag is reported. Changing `Hello` in
   `<p>Hello <b>world</b></p>`, an `<option>` with no end tag, or anything in or after an unclosed
   `<script>` or `<style>` was called style-only. Each piece of text is reported by itself. Tag case
