@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `e891fab139a41dcf9971dd1229e64b9a813622c3` (core #391 to #420) and
+`CORE_REF` pins core `11c48ce8f792fe96afdcca9bcbc2dd6b3d054d55` (core #391 to #421) and
 `REGISTRY_REF` pins registry `bfa587148ae3bdc318a13e5c263e8ad8328e1089` (registry #38 to #42).
 
+- `rust_core.mcp_answer` gives core's reply to a Model Context Protocol message, so that a coding agent can ask what a change
+  does, what it broke and what uses a function. It only reads.
 - `intentumdiff impact` and `rust_core.impact_review` follow JavaScript and TypeScript too, JSX included.
 - Another spelling of the same value is not a change: `1.0` and `1e0`, `0xff` and `255`, `"\u0061"` and `"a"`. Values are
   compared exactly, so `1` and `1.0` in Python still differ.
