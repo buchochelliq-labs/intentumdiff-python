@@ -2,9 +2,10 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `12a15e1b5a74bb9298a4ad95bbb9e71bc0ad8fcd` (core #391 to #419) and
+`CORE_REF` pins core `e891fab139a41dcf9971dd1229e64b9a813622c3` (core #391 to #420) and
 `REGISTRY_REF` pins registry `bfa587148ae3bdc318a13e5c263e8ad8328e1089` (registry #38 to #42).
 
+- `intentumdiff impact` and `rust_core.impact_review` follow JavaScript and TypeScript too, JSX included.
 - Another spelling of the same value is not a change: `1.0` and `1e0`, `0xff` and `255`, `"\u0061"` and `"a"`. Values are
   compared exactly, so `1` and `1.0` in Python still differ.
 - Edits to the `%sql`, `%run`, `%pip` and Markdown cells of a Databricks notebook are reported. They were called style only.
