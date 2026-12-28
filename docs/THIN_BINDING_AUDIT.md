@@ -191,6 +191,10 @@ Proof: no reference from `src`; tests that only exercised these are removed or r
   raised the line budgets of `cli/__init__.py` (258 → 260), `cli/_commands.py` (2247 → 2271),
   `cli/_parser.py` (1056 → 1082) and `cli/_shared.py` (679 → 681), 54 lines in all.
   Proof: `tests/unit/test_cli_impact.py`.
+- `intentumdiff tree` and `intentumdiff pairs` were added in the same way (maintainer's decision, 2026-12-28), in line with core's
+  native CLI. Core's `review_trees` and `review_file_pairs` do the review and `render_cli_commit_review` gives the text for stdout
+  and stderr. This raised `cli/__init__.py` (260 → 264), `cli/_commands.py` (2271 → 2306) and `cli/_parser.py` (1082 → 1106),
+  63 lines in all. Proof: `tests/unit/test_tree_review.py`.
 - Still open: the core finalize `tree_too_large` decline is answered by a Python-requested
   `source_fallback_diff` (S3), and the certified-batch decline reroute (S4).
 

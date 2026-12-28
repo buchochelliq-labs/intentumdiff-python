@@ -140,6 +140,39 @@ def _cmd_impact(args: argparse.Namespace) -> None:
     _console.file.flush()
 
 
+def _cmd_tree(args: argparse.Namespace) -> None:
+    """Review two folders as one change, without Git."""
+    from intentumdiff.rust_core import review_trees
+
+    _print_commit_review(args, lambda wasm: review_trees(args.old, args.new, wasm_dir=wasm))
+
+
+def _cmd_pairs(args: argparse.Namespace) -> None:
+    """Review a JSON list of file pairs as one change, without Git."""
+    from intentumdiff.rust_core import review_file_pairs
+
+    def review(wasm_dir: str) -> dict[str, Any]:
+        raw = sys.stdin.buffer.read() if args.list == "-" else Path(args.list).read_bytes()
+        return review_file_pairs(json.loads(raw), args.root, wasm_dir=wasm_dir)
+
+    _print_commit_review(args, review)
+
+
+def _print_commit_review(args: argparse.Namespace, review: Callable[[str], dict[str, Any]]) -> None:
+    from intentumdiff.plugins.registry import builtin_wasm_dir
+    from intentumdiff.rust_core import render_cli_commit_review
+
+    try:
+        answer = review(args.wasm_dir or str(builtin_wasm_dir()))
+        output = render_cli_commit_review(answer, as_json=args.json)
+    except (OSError, RuntimeError, ValueError) as exc:
+        sys.stderr.write(f"error: {exc.__cause__ or exc}\n")
+        sys.exit(1)
+    sys.stderr.write(output["stderr"])
+    _console.file.write(output["stdout"])
+    _console.file.flush()
+
+
 def _cmd_git(args: argparse.Namespace) -> None:
     from intentumdiff.sources.git_source import _REF_STAGED, _REF_UNPUSHED, StagedSource
     from intentumdiff.vcs.git_cli import NotAGitRepositoryError
@@ -2137,6 +2170,8 @@ def _add_asset_diff_args(p: argparse.ArgumentParser) -> None:
 
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from intentumdiff.lsp.config import LspServerConfig as LspServerConfig  # noqa: F811
 
 

@@ -27,7 +27,8 @@ def _diff(old: str, new: str, filename: str):
             "FROM a\nEXPOSE 7000\n",
             "Change '3000' to '7000' in expose_instruction('EXPOSE')",
         ),
-        ("a.dax", "M = SUM(T[a]) + 1\n", "M = SUM(T[a]) + 2\n", "Change '1' to '2' in dax_file"),
+        ("a.dax", "M = SUM(T[a]) + 1\n", "M = SUM(T[a]) + 2\n",
+     "Update measure_expression('SUM(T[a]) + 1') -> measure_expression('SUM(T[a]) + 2')"),
     ],
 )
 def test_an_edit_is_reported_once(filename: str, old: str, new: str, description: str) -> None:

@@ -2,9 +2,20 @@
 
 ## Unreleased
 
-`CORE_REF` pins core `d6776a9cbfea688a9914cf6cdc218adce1682281` (core #391 to #416) and
-`REGISTRY_REF` pins registry `bdb92c762cb17a8f126b4f6642ae0bf8991d14be` (registry #38 to #41).
+`CORE_REF` pins core `0b1ca191354311d1753219e8544dfde2ef0dabc4` (core #391 to #419) and
+`REGISTRY_REF` pins registry `bfa587148ae3bdc318a13e5c263e8ad8328e1089` (registry #38 to #42).
 
+- Another spelling of the same value is not a change: `1.0` and `1e0`, `0xff` and `255`, `"\u0061"` and `"a"`. Values are
+  compared exactly, so `1` and `1.0` in Python still differ.
+- Edits to the `%sql`, `%run`, `%pip` and Markdown cells of a Databricks notebook are reported. They were called style only.
+- Statements that changed places are reported in T-SQL and CMake, and a moved SQL statement is one change.
+- DAX: a measure written as Power BI shows it, `Total Sales = SUM(Sales[Amount])`, is read as a measure.
+- `Change.fact_delta` lists the facts that changed, such as a signature's `param_count` and `default_count`, so a new
+  required parameter differs from a new optional one.
+- `intentumdiff tree OLD NEW` reviews two folders and `intentumdiff pairs LIST` a list of files, both without git. They take the
+  options of core's native commands and print the same. From Python: `rust_core.review_trees` and `rust_core.review_file_pairs`.
+- Python: a file that a formatter such as Black changed, quotes and spacing together, is equivalent. It was "incomplete".
+- Removing a `# type: ignore` is reported when its line only got other quotes or spaces. It was hidden.
 - Edits of text that a parser gives no node were called equivalent. They are reported now: `entity "A"` to
   `dimension "A"` in MetaForge, `val a = 1` to `val a = 2` in Kotlin, `EXPOSE 3000` to `EXPOSE 7000` in a
   Dockerfile, a DAX measure written as `Name = expression`, a renamed alias of a SCSS `@use`, and more.
@@ -14,7 +25,7 @@
   alias is one change.
 - Each review says how well its language has been measured, in `metadata["language_support"]`: `measured`, `limited`,
   `unmeasured`, or `text_comparison` when the parser was not used. The counts come from core's accuracy scorecard.
-- A MetaForge block that moved to another file is reported as a move.
+- A MetaForge block that moved to another file is reported as a move, in `CommitDiffer` too.
 - JSON and CMake: a file that no JSON dialect allows, or that CMake refuses to read, is a parse error.
 - HTML: an edit of text beside a nested tag is reported. Changing `Hello` in
   `<p>Hello <b>world</b></p>`, an `<option>` with no end tag, or anything in or after an unclosed

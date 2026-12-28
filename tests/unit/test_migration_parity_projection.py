@@ -456,11 +456,8 @@ def test_tsx_literal_exact_span_rejects_false_style_and_off_by_one():
 
     check = runpy.run_path(str(SCRIPT))["check_tsx_literal_exact"]
     case = {"id": 'corpus-tsx-edit_"_string'}
-    old = _node("Alice", col=22)
-    new = _node("AliceX", col=22)
-    for node in (old, new):
-        node["position"]["start_line"] = 6
-        node["position"]["end_line"] = 6
+    old = _node("react", col=26)
+    new = _node("reactX", col=26)
     valid = _diff(new)
     valid["changes"][0].update({
         "change_type": "MODIFICATION",

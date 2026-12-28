@@ -27,6 +27,8 @@ intentumdiff git --repo ../other      # the same for another repository
 intentumdiff git src/app.py           # one file; `git REPO FILE` names the repository too
 intentumdiff git --old HEAD~1 --new HEAD   # semantic diff of a commit range
 intentumdiff impact                   # who uses the functions this change broke (Python)
+intentumdiff tree old/ new/           # two folders as one change, without git
+intentumdiff pairs list.json          # a list of file pairs, from any version control system
 intentumdiff file old.py new.py       # two files
 intentumdiff string "$OLD" "$NEW" --filename x.py
 intentumdiff cache stats              # cache admin
@@ -41,6 +43,15 @@ intentumdiff serve                    # local HTTP playground ([serve] extra)
 ### Following a change to what it affects
 
 ![intentumdiff impact: an import that will fail and three more places to check](media/cli-impact.png)
+
+`intentumdiff tree` and `intentumdiff pairs` need no git. They print the changes in each file, and `--json` gives the
+whole review, moves between files included. The list for `pairs` can also come from standard input:
+
+```json
+[{"old_path": "app.py", "new_path": "app.py", "old": "/tmp/old/app.py", "new": "app.py"}]
+```
+
+`old` and `new` are files on disk, or `null` for a file that was added or deleted. The paths are the names to report.
 
 `intentumdiff impact` lists the code that uses functions, methods and classes a Git change deleted,
 renamed, moved or gave a different signature, including files the change did not touch. Imports that will fail come
