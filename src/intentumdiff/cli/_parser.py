@@ -60,6 +60,7 @@ from intentumdiff.cli._commands import (  # noqa: F401
     _cmd_index,
     _cmd_live_server,
     _cmd_lsp_server,
+    _cmd_mcp,
     _cmd_pairs,
     _cmd_patch,
     _cmd_plugins_add,
@@ -183,8 +184,15 @@ def _build_parser() -> argparse.ArgumentParser:
     pairs_p.add_argument("--root", default=".", metavar="DIR", help=(
         "Project folder, for its guardrail policy and schemas (default: .)."))
     pairs_p.set_defaults(func=_cmd_pairs)
+    mcp_p = sub.add_parser("mcp", help="Answer a coding agent's questions.", description=(
+        "Answer a coding agent's questions about changes, over the Model Context Protocol. The "
+        "agent starts this and talks to it on standard input and output. It only reads."))
+    mcp_p.add_argument("repo", nargs="?", default=".", metavar="REPO", help=(
+        "The project the agent may ask about (default: .)."))
+    mcp_p.set_defaults(func=_cmd_mcp)
     for folder_p in (tree_p, pairs_p):
         folder_p.add_argument("--json", action="store_true", help="Print the review as JSON.")
+    for folder_p in (tree_p, pairs_p, mcp_p):
         folder_p.add_argument("--wasm-dir", default=None, metavar="DIR", help=(
             "Folder with the parsers (default: those of this package)."))
 
@@ -1033,6 +1041,7 @@ if _CLICK_RUNTIME_AVAILABLE:
         ("git", "Diff files or commits in a git repository."),
         ("tree", "Diff two folders, with moves between files."),
         ("pairs", "Diff a list of file pairs as one change."),
+        ("mcp", "Answer a coding agent's questions about changes."),
         ("impact", "Show what else uses the functions a git change broke."),
         ("assets", "Perceptual diffs for non-text assets."),
         ("file", "Diff two local files."),

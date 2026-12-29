@@ -583,7 +583,9 @@ def try_rust_profile_label_enrichment(
         raise RuntimeError(f"Rust profile enrichment failed: {exc}") from exc
 
 
-def _required_engine_json(handler: str, *args: Any, result_type: type) -> Any:
+def _required_engine_json(
+    handler: str, *args: Any, result_type: type | tuple[type, ...]
+) -> Any:
     """Marshal a required engine operation; failures cannot become empty success."""
     try:
         operation = getattr(_load_backend(), handler, None)
@@ -593,7 +595,7 @@ def _required_engine_json(handler: str, *args: Any, result_type: type) -> Any:
         if isinstance(result, dict) and "error" in result:
             raise RuntimeError(str(result["error"]))
         if not isinstance(result, result_type):
-            raise ValueError(f"expected {result_type.__name__} result")
+            raise ValueError(f"expected {result_type} result")
         return result
     except Exception as exc:
         raise RuntimeError(f"Rust engine operation {handler} failed: {exc}") from exc
@@ -602,6 +604,12 @@ def _required_engine_json(handler: str, *args: Any, result_type: type) -> Any:
 def impact_review(repo_path: str, old_ref: str, new_ref: str, depth: int = 1) -> dict[str, Any]:
     """Transport core's impact graph for a Git change: who uses what it deleted or re-signed."""
     return _required_engine_json("impact_review", repo_path, old_ref, new_ref, depth, result_type=dict)
+
+
+def mcp_answer(message: str, root: str, wasm_dir: str = "") -> str | None:
+    """Transport core's reply to one Model Context Protocol message, None when it needs none."""
+    reply = (str, type(None))
+    return _required_engine_json("mcp_answer", message, root, wasm_dir, result_type=reply)
 
 
 def review_trees(

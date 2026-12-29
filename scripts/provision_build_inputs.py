@@ -32,7 +32,7 @@ CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
 # Core #406 and #407 report tool comments and moved list items, #409 and #410 SQL,
 # #411 and #412 the edits that a generator with known answers found, #415 the text no node holds.
 # Override only for deliberate integration builds, never a moving branch.
-CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "e891fab139a41dcf9971dd1229e64b9a813622c3")
+CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "11c48ce8f792fe96afdcca9bcbc2dd6b3d054d55")
 # Registry #41 re-pins T-SQL, JSON, TypeScript and CMake; #40 HTML and TypeScript; #39 and #38 re-pin TypeScript, C and C++, and YAML; #37 SQL; #36 C and C++; #35 T-SQL, TOML, YAML and Ruby; #32 Groovy (def and typed methods alike); #31 Groovy, Odin and T-SQL fixes; #30 Dart; #29 SDK batches 1 to 7 and MetaForge.
 # Each staged component remains separately verified by source commit and SHA-256.
 REGISTRY_REF = "bfa587148ae3bdc318a13e5c263e8ad8328e1089"
