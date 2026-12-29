@@ -44,6 +44,7 @@
     ".gcloudignore": "gitignore",
     ".gemspec": "ruby",
     ".gitconfig": "ini",
+    ".gitmodules": "ini",
     ".gitignore": "gitignore",
     ".go": "go",
     ".gql": "graphql",
@@ -333,7 +334,6 @@
         ".containerfile",
         "Containerfile"
       ],
-      "names_complete": true,
       "plugin_id": "dockerfile",
       "wasm": "dockerfile_parser.wasm"
     },
@@ -438,7 +438,8 @@
         ".cfg",
         ".conf",
         ".editorconfig",
-        ".gitconfig"
+        ".gitconfig",
+        ".gitmodules"
       ],
       "names_complete": true,
       "plugin_id": "ini",

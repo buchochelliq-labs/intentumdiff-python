@@ -99,7 +99,8 @@ def test_a_name_no_bundled_parser_lists_is_claimed_by_none():
         .webmanifest .wsdl .wsf .xaml .xib .xq .xul .yaml-tmlanguage .yang .zsh-theme
         BUILD WORKSPACE Brewfile Cargo.lock Gemfile.lock Jenkinsfile LICENSE Pipfile Podfile Procfile
         README Vagrantfile go.sum go.work justfile meson.build .bashrc .zshrc .profile .babelrc
-        .env .gitattributes .gitmodules .nvmrc .stylelintignore .tool-versions""".split()
+        .env .gitattributes .gitmodules .nvmrc .stylelintignore .tool-versions
+        Containerfile.dev Dockerfile.dev Gemfile.dev Makefile.am""".split()
     endings = tuple(name for name in listed if name.startswith('.'))
     names = {name for name in others if name.lower() not in listed
              and not name.lower().endswith(endings)}
@@ -115,7 +116,8 @@ def test_a_name_no_bundled_parser_lists_is_claimed_by_none():
         for parser in [registry._load_catalog_entry(entry)]
         for name in sorted(names)
         for content in ('', '#!/bin/sh\n', '<?php echo 1;', '%!PS\n', '{"tasks": []}')
-        if parser.detect_language('x' + name if name.startswith('.') else name, content)
+        for file in ({name, 'x' + name} if name.startswith('.') else {name})
+        if parser.detect_language(file, content)
     ]
     assert not claimed
 
@@ -123,4 +125,15 @@ def test_a_name_no_bundled_parser_lists_is_claimed_by_none():
 def test_an_unknown_file_is_asked_only_of_parsers_that_read_content():
     manifest = json.loads((ROOT / 'src/intentumdiff/wasm/parser_manifest.json').read_text())
     asked = {name for name, entry in manifest['parsers'].items() if not entry.get('names_complete')}
-    assert asked == {'bash', 'generic'}
+    # The Dockerfile parser also reads `Dockerfile.<anything>`, which no list can hold.
+    assert asked == {'bash', 'dockerfile', 'generic'}
+
+
+def test_dockerfile_variants_and_gitmodules_are_recognised():
+    from intentumdiff import SemanticDiffer
+
+    differ = SemanticDiffer()
+    docker = differ.diff_strings('FROM alpine:3.19\n', 'FROM alpine:3.20\n', 'Dockerfile.dev')
+    modules = differ.diff_strings('[submodule "a"]\n\tpath = a\n', '[submodule "a"]\n\tpath = b\n', '.gitmodules')
+    assert (docker.language, modules.language) == ('dockerfile', 'ini')
+    assert not docker.is_fallback and not modules.is_fallback
