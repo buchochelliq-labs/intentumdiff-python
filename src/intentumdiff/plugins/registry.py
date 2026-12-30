@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.metadata
+import json
 import logging
 import os
 import platform
@@ -532,7 +533,6 @@ class PluginRegistry:
     ) -> list[_ParserCatalogEntry]:
         with _record_phase(phase_recorder, "parser_candidate_shortlist"):
             entries = self._catalog(phase_recorder)
-            import json
             from intentumdiff.rust_core import _required_engine_json
 
             descriptors = self._catalog_descriptors(entries)
@@ -601,8 +601,7 @@ class PluginRegistry:
 
         Raises ``PluginNotFoundError`` if no parser can handle the file.
         """
-        import json
-        from intentumdiff.rust_core import _required_engine_json
+        from intentumdiff.rust_core import _required_engine_json, dialect_parser
 
         entries = self._catalog(phase_recorder)
         request = {"entries": self._catalog_descriptors(entries), "filename": filename,
@@ -640,7 +639,10 @@ class PluginRegistry:
                     event = {"kind": "probe_failed", "index": index}
                 events.append(event)
             elif kind == "selected":
-                return parsers[action["index"]], action["language"]
+                by_path = {entry.resolved_path: entry for entry in entries}
+                path, language = dialect_parser(filename, (old_content, content), self._config, language_hint,
+                    plugin_id, entries[action["index"]].resolved_path, action["language"], by_path)
+                return self._load_catalog_entry(by_path[path], phase_recorder=phase_recorder), language
             elif kind == "failure":
                 raise errors[action["event"]]
             elif kind == "not_found":
@@ -680,7 +682,6 @@ class PluginRegistry:
             Optional pre-filter.  When supplied, only parsers whose
             ``language_ids`` overlap with *candidates* are consulted.
         """
-        import json
         from intentumdiff.rust_core import _required_engine_json
 
         parsers = self.parsers

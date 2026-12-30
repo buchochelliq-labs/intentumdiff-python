@@ -30,12 +30,13 @@ CORE_REPO = "https://github.com/buchochelliq-labs/intentumdiff-core"
 # Immutable core: release/v0.0.3-rc with Core #411 and #412 (registry #38 parsers). It includes
 # Core #393, which reviews the other files when one has a syntax error, and Core #392 (SQL);
 # Core #406 and #407 report tool comments and moved list items, #409 and #410 SQL,
-# #411 and #412 the edits that a generator with known answers found, #415 the text no node holds.
+# #411 and #412 the edits that a generator with known answers found, #415 the text no node holds,
+# #432 partial reviews, #436 memory, #437 the dialect of a .sql file.
 # Override only for deliberate integration builds, never a moving branch.
-CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "11c48ce8f792fe96afdcca9bcbc2dd6b3d054d55")
+CORE_REF = os.environ.get("INTENTUMDIFF_CORE_REF", "15f7e06ec2e7d9b411150f32432c92b61b8da2d7")
 # Registry #43 to #45 re-pin 26 parsers (PowerShell, OCaml, Java, dbt in SQL); #42 DAX; #41 re-pins T-SQL, JSON, TypeScript and CMake; #40 HTML and TypeScript; #39 and #38 re-pin TypeScript, C and C++, and YAML; #37 SQL; #36 C and C++; #35 T-SQL, TOML, YAML and Ruby; #32 Groovy (def and typed methods alike); #31 Groovy, Odin and T-SQL fixes; #30 Dart; #29 SDK batches 1 to 7 and MetaForge.
 # Each staged component remains separately verified by source commit and SHA-256.
-REGISTRY_REF = "bf88f501c724bdb950869ca0dc95d621dde1411b"
+REGISTRY_REF = "ab170e29337963b86146a1196ae9ab348d5206f3"
 
 
 def load_reviewed_registry(get, api: str, org: str):

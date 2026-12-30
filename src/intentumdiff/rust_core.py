@@ -11,6 +11,7 @@ import logging
 import os
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from pydantic import ValidationError
@@ -599,6 +600,20 @@ def _required_engine_json(
         return result
     except Exception as exc:
         raise RuntimeError(f"Rust engine operation {handler} failed: {exc}") from exc
+
+
+def dialect_parser(filename: str, sources: tuple[str, str], config: Any, language_hint: str | None,
+                   plugin_id: str | None, wasm_path: str, language: str, known: Any) -> tuple[str, str]:
+    """Transport core's second look at a file whose name several languages share, such as ``.sql``.
+
+    Core reads both whole versions. Its answer stands if the parser is one of the *known* paths.
+    """
+    wasm_dir = str(Path(wasm_path).parent)
+    request = {**config.model_dump(mode="json"), "language_hint": language_hint, "plugin_id": plugin_id}
+    found = _required_engine_json("dialect_parser", filename, *sources, json.dumps(request),
+                                  wasm_dir, language, wasm_path, result_type=dict)
+    path = str(Path(found["wasm_path"]).resolve()) if found["wasm_path"] else wasm_path
+    return (path, found["language"]) if path in known else (wasm_path, language)
 
 
 def impact_review(repo_path: str, old_ref: str, new_ref: str, depth: int = 1) -> dict[str, Any]:
