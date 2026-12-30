@@ -28,8 +28,10 @@ def test_live_edit_sequence_recovers_semantic_analysis(diagnostics, monkeypatch)
     with closing(SemanticDiffer(DiffConfig(diagnostics=diagnostics))) as differ:
         for current in ['def value(', 'def value(:\n    return "hello  world"\n', 'def value(:\n    return "hello world"\n']:
             diff = differ.diff_strings(valid, current, 'edit.py')
-            assert diff.is_fallback and diff.has_semantic_changes
-            assert not diff.is_style_only
+            # With nothing after the error there is no rest to review.
+            assert diff.is_fallback == (current == 'def value(')
+            assert diff.has_semantic_changes and not diff.is_style_only and diff.parse_errors
+            assert diff.is_fallback or (diff.completeness, diff.incomplete.reason) == ('incomplete', 'unread_parts')
             assert diff.metadata['engine_owner'] == 'rust'
             assert all(c.refactoring_kind is None for c in diff.changes)
         restored = differ.diff_strings(valid, valid.replace('1', '2'), 'edit.py')
@@ -51,7 +53,7 @@ def test_unchanged_invalid_source_is_not_style_only(diagnostics):
     assert diff.is_fallback and not diff.is_style_only
 
 @pytest.mark.parametrize('filename,old,new', [
-    ('a.py', 'def broken(:\n x="hello  world"\n', 'def broken(:\n x="hello world"\n'),
+    ('a.py', 'def broken(', 'def broken(x'),
     ('a.js', 'function f( { return "hello  world";', 'function f( { return "hello world";'),
 ])
 def test_native_live_protocol_rejects_incomplete_syntax(filename, old, new, tmp_path):

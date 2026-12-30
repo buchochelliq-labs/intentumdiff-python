@@ -43,12 +43,6 @@ def _empty_semantic_tree(language: str) -> SemanticNode:
     return SemanticNode.model_validate(_c_abi_call("empty_semantic_tree", language))
 
 
-def _has_error_node(tree: SemanticNode) -> bool:
-    """Ask Rust whether a semantic tree contains a parse error."""
-    from intentumdiff.rust_core import parse_errors_present
-    return parse_errors_present("", tree.model_dump_json(), "")
-
-
 def _token_fallback_diff(
     old_content: str, new_content: str, old_filename: str, new_filename: str,
     language: str, *, metadata: dict[str, Any] | None = None,

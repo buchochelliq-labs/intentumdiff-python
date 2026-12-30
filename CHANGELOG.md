@@ -5,6 +5,16 @@
 `CORE_REF` pins core `11c48ce8f792fe96afdcca9bcbc2dd6b3d054d55` (core #391 to #421) and
 `REGISTRY_REF` pins registry `bfa587148ae3bdc318a13e5c263e8ad8328e1089` (registry #38 to #42).
 
+- **A syntax error or an unknown macro no longer stops the review of the whole file.** The rest is reviewed, the lines that
+  could not be read are named, and an edit there is listed as changed text. Such a review is marked
+  `partially_reviewed`, never says "equivalent" and does not ask for a bug report.
+- **Changes are described in plain words, with their place**: `Change server.retries from 3 to 5` in place of
+  `Update integer_scalar('3') -> integer_scalar('5') in block_mapping_pair('retries')`. Do not parse `description`.
+- **dbt models and macros can be reviewed.** An edit of a `ref()`, a `config()` argument or a macro is reported.
+- Two functions or classes that trade places are reported as a move, in 20 languages.
+- `DiffConfig.max_nodes` is 200,000 by default, as in core, so that larger files are reviewed. It was 50,000.
+- 26 parsers are updated: PowerShell reads scripts with nested blocks, OCaml has a real grammar, Java keeps its types.
+- Reviewing a file that no parser knows takes about a third of the memory.
 - `intentumdiff mcp` lets a coding agent ask what a change does, what it broke and what uses a function, over the Model Context
   Protocol. It only reads, and only the project it is started with. `rust_core.mcp_answer` gives the same to a host of your own.
 - `intentumdiff impact` and `rust_core.impact_review` follow JavaScript and TypeScript too, JSX included.

@@ -639,12 +639,10 @@ msgstr[1] "Store %s files"
     # ``src/ui.py:10`` are correctly preserved by the Rust matcher and
     # may or may not appear depending on the matcher path; only the
     # genuinely-changed labels are required.
-    assert {"Save %s", "Save %s files"} <= (
-        labels
-    )
+    assert {"[0] Save %s", "[1] Save %s files"} <= labels
     assert "fuzzy" in labels
     assert "Old label" in labels or "Legacy label" in labels
-    assert "Store %s" in labels or "Store %s files" in labels
+    assert {"[0] Store %s", "[1] Store %s files"} <= labels
 
     telemetry = diff.metadata.get("engine_telemetry")
     assert telemetry

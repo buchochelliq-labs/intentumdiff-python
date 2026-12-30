@@ -167,7 +167,7 @@ def test_json_keyed_array_items_survive_insertion_and_reordering() -> None:
     diff = _diff("json", old, new)
 
     _assert_structured(diff)
-    _assert_moves(diff, "Move object('extract') from position 1 to 3")
+    _assert_moves(diff, "Move object 'extract' from position 1 to 3 in activities")
     _assert_has_change(diff, ChangeType.MODIFICATION, old_tokens=("30",), new_tokens=("60",))
     _assert_has_change(diff, ChangeType.ADDITION, new_tokens=("validate",))
     _assert_no_add_delete_identity(diff, "copy")
@@ -199,7 +199,7 @@ services:
     diff = _diff("yaml", old, new)
 
     _assert_structured(diff)
-    _assert_moves(diff, "Move block_mapping('api') from position 1 to 3")
+    _assert_moves(diff, "Move entry 'api' from position 1 to 3 in services")
     _assert_has_change(
         diff,
         ChangeType.MODIFICATION,

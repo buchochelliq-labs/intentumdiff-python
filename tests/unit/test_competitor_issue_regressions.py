@@ -71,7 +71,7 @@ def test_json_reorder_keeps_value_change_and_suppresses_unchanged_key_moves() ->
     ]
     assert "2" in (diff.changes[0].old_node.label if diff.changes[0].old_node else "")
     assert "3" in (diff.changes[0].new_node.label if diff.changes[0].new_node else "")
-    assert diff.changes[1].description == "Move object('two') from position 2 to 1"
+    assert diff.changes[1].description == "Move object 'two' from position 2 to 1 in items"
     # Truth contract: zero ADDITION/DELETION noise for the reordered keys.
     # The rule pathway differs by matcher (Rust matcher handles keyed
     # reorder natively; Python oracle emits+suppresses via
@@ -219,7 +219,7 @@ def test_scss_use_alias_and_variable_change_parse_cleanly() -> None:
 
     assert [change.description for change in diff.changes] == [
         "Change 't' to 'theme' in stylesheet",
-        "Update property_value('t.$red') -> property_value('theme.$green') in declaration('color')",
+        "Change color from 't.$red' to 'theme.$green' in rule '.card'",
     ]
 
 

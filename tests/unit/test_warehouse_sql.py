@@ -13,22 +13,22 @@ from intentumdiff import SemanticDiffer
         (
             "SELECT raw:a.b[1]::int FROM t;\n",
             "SELECT raw:a.b[2]::int FROM t;\n",
-            "Update literal('1') -> literal('2')",
+            "Change 1 to 2",
         ),
         (
             "OPTIMIZE t ZORDER BY (a);\n",
             "OPTIMIZE t ZORDER BY (b);\n",
-            "Update identifier('a') -> identifier('b')",
+            "Change 'a' to 'b'",
         ),
         (
             "SELECT * FROM t VERSION AS OF 1;\n",
             "SELECT * FROM t VERSION AS OF 2;\n",
-            "Update literal('1') -> literal('2')",
+            "Change 1 to 2",
         ),
         (
             "SELECT a FROM t ORDER BY x;\n",
             "SELECT a FROM t ORDER BY y;\n",
-            "Update identifier('x') -> identifier('y')",
+            "Change 'x' to 'y'",
         ),
     ],
 )

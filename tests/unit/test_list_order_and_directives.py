@@ -13,22 +13,22 @@ from intentumdiff import SemanticDiffer
 @pytest.mark.parametrize(
     ("filename", "old", "new", "expected"),
     [
-        ("a.json", "[1, 2]\n", "[2, 1]\n", ["Move number('2') from position 2 to 1"]),
+        ("a.json", "[1, 2]\n", "[2, 1]\n", ["Move 2 from position 2 to 1"]),
         (
             "a.json",
             '{"a": [1, 2], "b": 3}\n',
             '{"a": [2, 1], "b": 4}\n',
             [
-                "Update number('3') -> number('4') in pair('b')",
-                "Move number('2') from position 2 to 1",
+                "Change b from 3 to 4",
+                "Move 2 from position 2 to 1 in a",
             ],
         ),
-        ("a.yaml", "- a\n- b\n", "- b\n- a\n", ["Move plain_scalar('b') from position 2 to 1"]),
+        ("a.yaml", "- a\n- b\n", "- b\n- a\n", ["Move 'b' from position 2 to 1"]),
         (
             "a.go",
             "//go:build linux\n\npackage a\n",
             "//go:build windows\n\npackage a\n",
-            ["Update directive('//go:build linux') -> directive('//go:build windows')"],
+            ["Change directive '//go:build linux' to '//go:build windows'"],
         ),
     ],
 )

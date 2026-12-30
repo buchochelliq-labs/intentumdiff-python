@@ -99,11 +99,16 @@ engine; Python never guesses it.
 |---|---|
 | `"complete"` | `diff.changes` is the review. |
 | `"equivalent"` | The sources differ, but the engine proved they mean the same thing (for example JSON keys that were only reordered). `diff.metadata["equivalence_proof"]` names the rule when there is one. |
-| `"incomplete"` | The sources differ, but the engine could not explain the change. This is **not** "no changes". |
+| `"incomplete"` | The sources differ, but the engine could not explain the change, or it could not read a part of the file. This is **not** "no changes". |
 
 For an incomplete review, `diff.incomplete.message` is the engine's explanation and
 `diff.incomplete.source_ranges` lists the line ranges it could not explain. The CLI prints
 that message in place of "No changes detected", and repeats it on stderr.
+
+One syntax error does not stop the review of a file. The rest is reviewed, `diff.incomplete.reason` is
+`"unread_parts"` and `diff.metadata["review_status"]` is `"partially_reviewed"`. `diff.parse_errors` names the lines
+that could not be read, and an edit there is listed as changed text. `diff.is_fallback` is true only when nothing
+could be reviewed.
 
 ### Reporting a bug: `--report-bug`
 

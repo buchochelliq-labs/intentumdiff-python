@@ -65,9 +65,6 @@ from intentumdiff._differ_presentation import (
     _enrich_literal_labels as _enrich_literal_labels,
 )
 from intentumdiff._differ_presentation import (
-    _has_error_node as _has_error_node,
-)
-from intentumdiff._differ_presentation import (
     _token_fallback_diff as _token_fallback_diff,
 )
 from intentumdiff._differ_presentation import (
@@ -1277,19 +1274,6 @@ class SemanticDiffer:
                 "new_nodes": _count_semantic_nodes(new_tree),
             },
         )
-        # ── 8.5. Rust source fallback for severe parse errors ───────────────
-        # When tree-sitter produced ERROR nodes and fallback is enabled, skip
-        # semantic matching and preserve the changed source range in Rust.
-        if self._config.fallback_to_token_diff and (
-            _has_error_node(old_tree) or _has_error_node(new_tree)
-        ):
-            logger.warning(
-                "Parse errors detected in %r - using Rust source fallback",
-                filename,
-            )
-            return source_fallback(
-                "pipeline.token_fallback", "semantic tree contains ERROR nodes"
-            )
         # ── 9. Matching + finalize routing ─────────────────────────────────────
         # Rust owns matching and finalization; there is no Python matching path.
         # ``DiffConfig.test_matching_engine`` is a test-only override of the routing

@@ -39,7 +39,7 @@ def test_python_still_routes_through_certified_batch() -> None:
 @pytest.mark.parametrize("rust_only", ["0", "1"])
 @pytest.mark.parametrize("diagnostics", [False, True])
 @pytest.mark.parametrize("edit", ["insert", "delete", "unchanged"])
-def test_uncertified_parse_errors_use_rust_source_fallback(
+def test_uncertified_parse_errors_get_a_partial_review(
     monkeypatch, rust_only, diagnostics, edit
 ) -> None:
     # This incomplete Delphi program has parse errors. Its exact source evidence
@@ -56,30 +56,22 @@ def test_uncertified_parse_errors_use_rust_source_fallback(
     }[edit]
     with closing(SemanticDiffer(DiffConfig(diagnostics=diagnostics))) as differ:
         diff = differ.diff_strings(old, new, filename="demo.pas", language_hint="delphi")
-    assert diff.is_fallback and not diff.is_style_only
-    assert diff.parse_errors
+    # Core reviews the rest and says what it could not read; it never calls the pair equivalent.
+    assert not diff.is_fallback and not diff.is_style_only
+    assert diff.parse_errors == [
+        "Could not read line 1 of both versions; the rest of the file was reviewed"
+    ]
     assert diff.metadata["engine_owner"] == "rust"
-    assert diff.metadata["semantic_contract"] == "rust_source_fallback_v1"
+    assert diff.metadata["review_status"] == "partially_reviewed"
     if edit == "unchanged":
         assert not diff.changes and not diff.change_groups
         assert not diff.has_semantic_changes
         return
+    assert (diff.completeness, diff.incomplete.reason) == ("incomplete", "unread_parts")
     assert diff.has_semantic_changes
-    assert len(diff.changes) == 1
-    change = diff.changes[0]
-    assert change.change_type == (
-        ChangeType.ADDITION if edit == "insert" else ChangeType.DELETION
-    )
-    added = edit == "insert"
-    node = change.new_node if added else change.old_node
-    assert node.label == " changed"
-    assert (change.old_node if added else change.new_node) is None
-    assert (node.position.start_line, node.position.start_col) == (4, 16)
-    assert (node.position.end_line, node.position.end_col) == (4, 24)
-    assert diff.metadata["source_ranges"] == {
-        "old_start_byte": 54, "old_end_byte": 54 if added else 62,
-        "new_start_byte": 54, "new_end_byte": 62 if added else 54,
-    }
-    assert change.confidence < 1 and change.refactoring_kind is None
-    assert len(diff.change_groups) == 1
-    assert diff.change_groups[0].metadata["semantic_equivalence"] == "unknown"
+    [change] = diff.changes
+    assert change.change_type == ChangeType.MODIFICATION
+    before, after = "\"WriteLn('Alpha');\"", "\"WriteLn('Alpha changed');\""
+    if edit == "delete":
+        before, after = after, before
+    assert change.description == f"Change {before} to {after} in function 'Alpha'"

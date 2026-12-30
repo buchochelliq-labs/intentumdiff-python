@@ -55,7 +55,7 @@ def test_typescript_duplicate_main_ready_line_is_small_addition_not_fuel_hotspot
     assert not diff.is_fallback
     assert not diff.parse_errors
     assert _change_types(diff) == {ChangeType.ADDITION.value}
-    assert any("app.whenReady" in (change.new_node.label if change.new_node else "") or "expression_statement" in change.description for change in diff.changes)
+    assert any("app.whenReady" in change.description for change in diff.changes)
     assert _fuel_hotspots(diff) == []
     assert _max_process_fuel(diff) < _FUEL_HOTSPOT_ABSOLUTE
 

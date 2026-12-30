@@ -805,7 +805,7 @@ class DiffConfig(BaseModel):
                 "plugin_fuel must be a positive integer or FUEL_UNLIMITED (-1)"
             )
         return v
-    max_nodes: int = Field(default=50_000, ge=1)
+    max_nodes: int = Field(default=200_000, ge=1)
     # Maximum CST JSON size (in characters) accepted at the Wasm boundary.
     # Files whose serialised CST exceeds this are rejected with a clear error
     # rather than silently passing megabytes into the plugin sandbox.

@@ -136,5 +136,5 @@ def test_a_type_ignore_that_a_formatter_lost_is_reported() -> None:
     diff = SemanticDiffer().diff_strings(old, new, "a.py")
 
     assert [change.description for change in diff.changes] == [
-        "Delete check_directive('# type: ignore')"
+        "Remove check directive '# type: ignore'"
     ]

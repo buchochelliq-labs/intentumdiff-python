@@ -436,10 +436,10 @@ def _offer_incomplete_reports(diffs: list[SemanticDiff], args: argparse.Namespac
     for diff in diffs:
         if diff.completeness != "incomplete" or diff.incomplete is None:
             continue
-        report = diff.incomplete.report
+        report, partial = diff.incomplete.report, diff.incomplete.reason == "unread_parts"
         _write_stderr(diff.incomplete.message)
-        if not offer:
-            _write_stderr(_REPORT_HOW_TO if not interactive else _REPORT_HINT)
+        if partial or not offer:
+            _write_stderr("" if partial else _REPORT_HINT if interactive else _REPORT_HOW_TO)
             continue
         _write_stderr(_REPORT_PREVIEW_HEADER, report.title, report.body_markdown)
         if report.truncated:

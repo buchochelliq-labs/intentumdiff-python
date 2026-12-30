@@ -12,6 +12,13 @@
         "Greeter",
         "call",
         "Greeter"
+      ],
+      [
+        "MOVE",
+        "call",
+        "farewell",
+        "call",
+        "farewell"
       ]
     ]
   },
@@ -28,6 +35,13 @@
         "1",
         "integer",
         "3"
+      ],
+      [
+        "MOVE",
+        "call",
+        "b",
+        "call",
+        "b"
       ]
     ]
   },
@@ -44,6 +58,13 @@
         "G",
         "call",
         "G"
+      ],
+      [
+        "MOVE",
+        "call",
+        "b",
+        "call",
+        "b"
       ]
     ]
   }

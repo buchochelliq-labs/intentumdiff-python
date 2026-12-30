@@ -132,6 +132,11 @@ class _RustLiveDecline(RuntimeError):
         self.code = code
 
 
+def _partially_reviewed(diff: Any) -> bool:
+    """Core read the file in part and reviewed the rest; its ``parse_errors`` name the places."""
+    return diff.metadata.get("review_status") == "partially_reviewed"
+
+
 def _make_socket_dir() -> str:
     """Return (and create) a private directory for the server's socket file."""
     runtime_dir = os.environ.get("XDG_RUNTIME_DIR", "")
@@ -1043,7 +1048,7 @@ class LiveServer:
                         f"{request.path}: malformed Rust Core live diff: {exc}",
                     ) from exc
                 diff = SemanticDiff.model_validate(native["diff"])
-                if diff.is_fallback or diff.parse_errors:
+                if diff.is_fallback or (diff.parse_errors and not _partially_reviewed(diff)):
                     raise _RustLiveDecline(
                         "native_parse_incomplete",
                         f"{request.path}: Rust Core returned an incomplete diff "
@@ -1057,7 +1062,7 @@ class LiveServer:
                 f"{request.path}: {native.get('fallback') or 'Rust Core returned no certified diff'}",
             )
         diff = self._differ.diff(source)
-        if diff.is_fallback or diff.parse_errors:
+        if diff.is_fallback or (diff.parse_errors and not _partially_reviewed(diff)):
             raise _RustLiveDecline(
                 "native_parse_incomplete",
                 f"{request.path}: diagnostic diff is incomplete "
